@@ -1,6 +1,6 @@
 import { ArrowRight, ChevronRight, Search, X } from 'lucide-react'
 import { useState } from 'react'
-import { chapters, labs, labLink, two, type Lab } from '../course'
+import { labs, labLink, trackOf, tracks, two, type Lab } from '../course'
 import { normalize } from '../lib/site'
 import { MathTex } from './MathTex'
 
@@ -26,7 +26,7 @@ export function AllLabs() {
   const [query, setQuery] = useState('')
   const items = labs.filter(
     (lab) =>
-      (filter === -1 || lab.ch === filter) &&
+      (filter === -1 || trackOf(lab.ch) === filter) &&
       normalize([lab.name, lab.en, lab.goal, lab.tags, lab.formula].join(' ')).includes(normalize(query)),
   )
   return (
@@ -52,18 +52,15 @@ export function AllLabs() {
           />
         </div>
       </div>
-      <div className="filters" role="group" aria-label="按章节筛选">
+      <div className="filters" role="group" aria-label="按主题筛选">
         <button aria-pressed={filter === -1} onClick={() => setFilter(-1)}>
           全部实验
         </button>
-        {chapters.map(
-          (ch, i) =>
-            labs.some((l) => l.ch === i) && (
-              <button key={ch.en} aria-pressed={filter === i} onClick={() => setFilter(i)}>
-                {ch.name}
-              </button>
-            ),
-        )}
+        {tracks.map((track, i) => (
+          <button key={track.name} aria-pressed={filter === i} onClick={() => setFilter(i)}>
+            {track.name}
+          </button>
+        ))}
       </div>
       <div className="lab-index">
         {items.map((lab) => (

@@ -7,20 +7,24 @@ import {
   FlaskConical,
   ListChecks,
   Sparkles,
+  Waypoints,
 } from 'lucide-react'
 import { useEffect } from 'react'
-import { type LessonPrompt, chapters, chapterLink, labs, labLink, two } from '../course'
+import { type LessonPrompt, chapters, chapterLink, labs, labLink, path, two } from '../course'
+import { conceptLink, concepts } from '../concepts'
+import { questions } from '../questions'
 import { lessons } from '../lessons'
 import { ChapterArt } from './Figures'
 import { MathTex, Rich } from './MathTex'
+import '../styles/map.css'
 
 export function ChapterNav({ n }: { n: number }) {
   return (
     <div className="chapter-list" aria-label="选择章节" role="navigation">
-      {chapters.map((item, i) => (
+      {path.map((i) => (
         <a key={i} aria-current={n === i ? 'page' : undefined} href={chapterLink(i)}>
           <small>{two(i)}</small>
-          {item.name}
+          {chapters[i].name}
         </a>
       ))}
     </div>
@@ -41,6 +45,9 @@ export function Lesson({ n, score, ask }: { n: number; score: number; ask: Ask }
   }, [n, part])
   const chapter = chapters[n]
   const chapterLabs = labs.filter((l) => l.ch === n)
+  const at = path.indexOf(n)
+  const previous = path[at - 1],
+    next = path[at + 1]
   return (
     <article className={'wrap inner-page c' + n}>
       <div className="crumb">
@@ -87,6 +94,21 @@ export function Lesson({ n, score, ask }: { n: number; score: number; ask: Ask }
               )}
             </section>
           ))}
+          <div className="chapter-concepts">
+            <h2>
+              <Waypoints size={20} />
+              本章概念
+            </h2>
+            <div className="chips">
+              {concepts
+                .filter((c) => c.ch === n)
+                .map((c) => (
+                  <a key={c.id} className="concept" href={conceptLink(c.id)}>
+                    {c.name}
+                  </a>
+                ))}
+            </div>
+          </div>
           <div className="references">
             <h2>
               <BookOpen size={20} />
@@ -131,7 +153,10 @@ export function Lesson({ n, score, ask }: { n: number; score: number; ask: Ask }
           ))}
           <a className="test-link" href={'#quiz/' + n}>
             <ListChecks size={17} />
-            本章自测<span>{score} / 3</span>
+            本章自测
+            <span>
+              {score} / {questions[n].length}
+            </span>
           </a>
           <button onClick={() => ask(chapter.question)} className="text-link">
             <Sparkles size={16} />
@@ -140,15 +165,15 @@ export function Lesson({ n, score, ask }: { n: number; score: number; ask: Ask }
         </aside>
       </div>
       <div className="end-links">
-        <a className="text-link" href={n === 0 ? '#chapters' : chapterLink(n - 1)}>
+        <a className="text-link" href={previous === undefined ? '#chapters' : chapterLink(previous)}>
           <ArrowLeft size={16} />
-          {n === 0 ? '学习路径' : '上一章'}
+          {previous === undefined ? '学习路径' : chapters[previous].name}
         </a>
         <a className="btn primary" href={'#quiz/' + n}>
           本章自测 <ListChecks size={18} />
         </a>
-        <a className="text-link" href={n + 1 < chapters.length ? chapterLink(n + 1) : '#quiz'}>
-          {n + 1 < chapters.length ? '下一章' : '查看进度'}
+        <a className="text-link" href={next === undefined ? '#quiz' : chapterLink(next)}>
+          {next === undefined ? '查看进度' : chapters[next].name}
           <ArrowRight size={16} />
         </a>
       </div>

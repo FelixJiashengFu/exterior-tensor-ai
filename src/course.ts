@@ -1,5 +1,5 @@
 // Chapter numbers double as array indices, hash routes and persistent quiz keys.
-// Starting with 0 keeps the original chapters 1–5 and their progress intact.
+// New chapters are appended so existing links and progress stay intact. `tracks` sets the reading order.
 export const chapters = [
   {
     name: '坐标与线性化',
@@ -39,7 +39,7 @@ export const chapters = [
   {
     name: '公式与代码',
     en: 'Math to code',
-    desc: '把几何公式写进 PyTorch',
+    desc: '把几何公式写成 Python 代码',
     question: '从一个公式出发，怎样写出可检验的代码？',
     tags: '罗塞塔 对照 速查 PyTorch Python e3nn',
   },
@@ -57,7 +57,73 @@ export const chapters = [
     question: '从北极分头出发，为什么沿经线走又会相遇？',
     tags: 'Jacobi 雅可比场 共轭点 测地偏离 高斯博内 高斯–博内 离散几何 欧拉示性数 角亏 拓扑 Gauss Bonnet',
   },
+  {
+    name: '黎曼曲率与里奇流',
+    en: 'Riemann & Ricci',
+    desc: '从曲率张量到抹平曲面的流',
+    question: '让曲率像热量一样扩散，凹凸不平的球会变成什么样？',
+    tags: '黎曼曲率张量 截面曲率 里奇曲率 标量曲率 比安基恒等式 爱因斯坦方程 广义相对论 里奇流 庞加莱猜想 过度挤压 Riemann Ricci Einstein Bianchi oversquashing',
+  },
+  {
+    name: '上同调与持续同调',
+    en: 'Cohomology & persistence',
+    desc: '用线性代数数出形状里的洞',
+    question: '只有一把散点，怎样判断它们围出了一个圈？',
+    tags: '链复形 同调 上同调 德拉姆 庞加莱引理 贝蒂数 迈耶–维托里斯 单纯复形 滤流 条形码 拓扑数据分析 TDA homology cohomology de Rham Betti Mayer Vietoris persistent barcode',
+  },
+  {
+    name: '李群与李代数',
+    en: 'Lie groups & algebras',
+    desc: '把连续对称性线性化',
+    question: '先前倾再侧倾，和先侧倾再前倾，为什么姿态不同？',
+    tags: '李群 李代数 指数映射 对数映射 李括号 BCH 伴随表示 毛雷尔–嘉当 不可约表示 旋转 球谐函数 四元数 SO(3) SU(2) SE(3) Lie exponential adjoint Maurer Cartan irrep',
+  },
+  {
+    name: '规范场与示性类',
+    en: 'Gauge fields & Chern classes',
+    desc: '从局部相位到整数不变量',
+    question: '每一点的相位都能随意改，什么量却始终是整数？',
+    tags: '主丛 规范势 场强 曲率 2-形式 规范变换 杨–米尔斯 陈类 陈数 贝里相位 贝里曲率 磁单极 拓扑绝缘体 Yang Mills Chern Berry Bianchi gauge',
+  },
+  {
+    name: '辛几何与哈密顿力学',
+    en: 'Symplectic geometry',
+    desc: '在相空间里守住面积',
+    question: '模拟单摆很久以后，为什么它会越荡越高？',
+    tags: '辛形式 相空间 哈密顿向量场 泊松括号 刘维尔定理 诺特定理 动量映射 辛积分器 蛙跳 分子动力学 哈密顿神经网络 Hamiltonian Poisson Liouville Noether leapfrog Verlet HMC',
+  },
+  {
+    name: '拉普拉斯算子与谱几何',
+    en: 'Spectral geometry',
+    desc: '从振动频率读出形状',
+    question: '蒙上眼睛只听声音，能分辨出鼓的形状吗？',
+    tags: '拉普拉斯–贝尔特拉米 特征函数 特征值 热核 外尔定律 等谱 余切权重 图拉普拉斯 谱图卷积 位置编码 Laplace Beltrami Weyl heat kernel eigenvalue isospectral GNN',
+  },
+  {
+    name: '信息几何与最优传输',
+    en: 'Information & transport',
+    desc: '在概率分布之间量距离',
+    question: '从一团概率走到另一团，哪条路才算最短？',
+    tags: 'Fisher 信息度量 KL 散度 布雷格曼 对偶联络 指数族 瓦瑟斯坦 最优传输 位移插值 梯度流 JKO 高斯分布 Wasserstein Bregman optimal transport Amari divergence',
+  },
+  {
+    name: '流形上的扩散与生成',
+    en: 'Diffusion on manifolds',
+    desc: '让噪声沿曲面散开，再倒着走回来',
+    question: '墨水在球面上散开以后，能倒着走回原来那一点吗？',
+    tags: '布朗运动 随机微分方程 福克–普朗克方程 热核 得分函数 去噪 逆时 SDE 扩散模型 黎曼扩散 球面 Brownian Fokker Planck score matching diffusion model reverse',
+  },
 ]
+
+/** Reading order. Chapter numbers are permanent ids, so a track may list them out of sequence. */
+export const tracks = [
+  { name: '局部语言', desc: '坐标、切向量、微分形式与外微分', chapters: [0, 1, 2, 3] },
+  { name: '曲率与拓扑', desc: '从一点的弯曲到整体的洞', chapters: [6, 7, 8, 9] },
+  { name: '对称、场与振动', desc: '李群、规范场、相空间和谱', chapters: [10, 11, 12, 13] },
+  { name: '概率与学习', desc: '把几何写进模型、代码与生成过程', chapters: [4, 5, 14, 15] },
+]
+export const path = tracks.flatMap((t) => t.chapters)
+export const trackOf = (ch: number) => tracks.findIndex((t) => t.chapters.includes(ch))
 export const isChapter = (n: unknown): n is number =>
   typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < chapters.length
 
@@ -187,6 +253,78 @@ export const labs = [
     formula: String.raw`\sum_v\delta_v=2\pi\chi`,
     goal: '逐点检查三角网格的角亏，比较球面与环面的总曲率。',
     tags: '高斯博内 Gauss Bonnet 欧拉示性数 拓扑 亏格 Euler characteristic 环面 总曲率 三角剖分',
+  },
+  {
+    id: 'ricci',
+    ch: 8,
+    name: '里奇流抹平曲面',
+    en: 'Ricci flow',
+    formula: String.raw`\partial_t g=(r-2K)\,g`,
+    goal: '给球面加上凹凸，让度量按曲率演化，看高斯曲率怎样趋于常数。',
+    tags: '里奇流 Ricci flow 高斯曲率 共形 归一化 单值化 庞加莱 Hamilton 曲率均匀化 热方程',
+  },
+  {
+    id: 'persistence',
+    ch: 9,
+    name: '点云的持续同调',
+    en: 'Persistent homology',
+    formula: String.raw`\beta_k=\dim H_k`,
+    goal: '逐渐放大连接半径，看连通分支怎样合并，哪些洞出现又消失。',
+    tags: '持续同调 条形码 barcode 贝蒂数 Rips 复形 滤流 TDA 拓扑数据分析 点云 persistence',
+  },
+  {
+    id: 'lie',
+    ch: 10,
+    name: '旋转的交换子',
+    en: 'Lie bracket',
+    formula: String.raw`[X,Y]=XY-YX`,
+    goal: '依次做四个小旋转，检查剩下的姿态误差是否由李括号给出。',
+    tags: '李括号 交换子 李代数 SO(3) 旋转矩阵 指数映射 BCH 轴角 commutator bracket',
+  },
+  {
+    id: 'chern',
+    ch: 11,
+    name: '贝里曲率与陈数',
+    en: 'Berry curvature',
+    formula: String.raw`C=\frac1{2\pi}\int F`,
+    goal: '调节质量参数，看贝里曲率聚到哪里，整数陈数在何时跳变。',
+    tags: '陈数 贝里曲率 贝里相位 布里渊区 两能级 拓扑绝缘体 规范不变 Chern Berry QWZ 能隙',
+  },
+  {
+    id: 'symplectic',
+    ch: 12,
+    name: '相空间与辛积分',
+    en: 'Symplectic integrators',
+    formula: String.raw`\omega=\mathrm dq\wedge\mathrm dp`,
+    goal: '用同一步长模拟单摆，比较几种数值方法的能量漂移与相面积。',
+    tags: '单摆 相空间 辛积分器 欧拉 蛙跳 Verlet 能量守恒 刘维尔 相面积 哈密顿 pendulum leapfrog',
+  },
+  {
+    id: 'spectrum',
+    ch: 13,
+    name: '听不出形状的鼓',
+    en: 'Isospectral drums',
+    formula: String.raw`-\Delta u=\lambda u`,
+    goal: '比较两面形状不同的鼓，逐阶核对振动频率与节线。',
+    tags: '等谱 鼓 特征值 特征函数 拉普拉斯 有限元 节线 外尔定律 Kac Gordon Webb Wolpert isospectral drum',
+  },
+  {
+    id: 'information',
+    ch: 14,
+    name: '高斯分布之间的三条路',
+    en: 'Fisher–Rao vs. Wasserstein',
+    formula: String.raw`\mathrm ds^2=\frac{\mathrm d\mu^2+2\,\mathrm d\sigma^2}{\sigma^2}`,
+    goal: '固定两个高斯分布，比较混合、Fisher–Rao 与 Wasserstein 三种插值。',
+    tags: 'Fisher Rao 双曲 上半平面 Wasserstein 最优传输 混合 插值 高斯分布 KL 散度 位移插值 Bures',
+  },
+  {
+    id: 'diffusion',
+    ch: 15,
+    name: '球面布朗运动与逆扩散',
+    en: 'Diffusion on the sphere',
+    formula: String.raw`\partial_t p=\tfrac12\Delta p`,
+    goal: '从北极释放一群随机游走者，与热核对照，再用得分函数让它们走回来。',
+    tags: '布朗运动 热核 得分 score 逆时 扩散模型 球谐函数 勒让德 随机游走 去噪 Brownian heat kernel',
   },
 ] as const
 export type Lab = (typeof labs)[number]

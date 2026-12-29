@@ -13,11 +13,13 @@ const Lesson = lazy(() => import('./components/Lesson').then((m) => ({ default: 
 const Quiz = lazy(() => import('./components/Quiz').then((m) => ({ default: m.Quiz })))
 const AllLabs = lazy(() => import('./components/AllLabs').then((m) => ({ default: m.AllLabs })))
 const Code = lazy(() => import('./components/RosettaStone').then((m) => ({ default: m.RosettaStone })))
+const ConceptMap = lazy(() => import('./components/ConceptMap').then((m) => ({ default: m.ConceptMap })))
 const LabPage = lazy(() => import('./labs/LabPage'))
 const Tutor = lazy(() => import('./components/AITutorDrawer').then((m) => ({ default: m.AITutorDrawer })))
 const links = [
   ['#home', '首页'],
   ['#chapters', '课程章节'],
+  ['#map', '知识地图'],
   ['#labs', '交互实验'],
   ['#ch5', '公式与代码'],
   ['#quiz', '随堂自测'],
@@ -59,13 +61,21 @@ export default function App() {
           ? '#labs'
           : quiz
             ? '#quiz'
-            : '#home'
+            : route === '#map'
+              ? '#map'
+              : '#home'
   const toggle = useRef<HTMLButtonElement>(null)
   const heading =
     ch !== undefined
       ? chapters[ch].name
       : (lab?.name ??
-        (quiz ? '随堂自测' : route === '#labs' ? '交互实验室' : '外微分与张量丛，现代 AI 的几何语言'))
+        (quiz
+          ? '随堂自测'
+          : route === '#labs'
+            ? '交互实验室'
+            : route === '#map'
+              ? '知识地图'
+              : '外微分与张量丛，现代 AI 的几何语言'))
   const ask = (q?: string, context?: Omit<LessonPrompt, 'text'>) => {
     setStarted(true)
     setPrompt(q ? { text: q, ...context } : null)
@@ -118,6 +128,8 @@ export default function App() {
       setLast(current)
       remember('last', current)
     }
+    // Typing in the map search clears the selected concept. Keep the caret in the input.
+    if (href === '#map' && document.activeElement?.matches('main input')) return
     if (route !== '#home') document.querySelector('main')?.focus({ preventScroll: true })
     goTop()
   }, [href])
@@ -200,6 +212,8 @@ export default function App() {
             <Lesson key={ch} n={ch} score={scores[ch]} ask={ask} />
           ) : route === '#labs' ? (
             <AllLabs />
+          ) : route === '#map' ? (
+            <ConceptMap />
           ) : lab ? (
             <LabPage key={href} lab={lab} ask={ask} />
           ) : quiz ? (

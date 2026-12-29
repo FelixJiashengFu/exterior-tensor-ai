@@ -84,5 +84,5 @@ export function normalize(text: string) {
   return text
     .toLowerCase()
     .normalize('NFKC')
-    .replace(/[\s\-()._]/g, '')
+    .replace(/[\s\-\u2010-\u2015()._]/g, '')
 }

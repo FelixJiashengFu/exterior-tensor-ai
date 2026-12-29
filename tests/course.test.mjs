@@ -3,12 +3,23 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { analyzeForm, FORM_PRESETS, parseExpr, diffExpr, exprToLatex } from '../src/lib/symbolicExterior.ts'
 import { localAnswer, readForm, serviceURL, initialConfig } from '../src/lib/tutor.ts'
-import { chapters, labs, labLink, isChapter } from '../src/course.ts'
+import { chapters, labs, labLink, isChapter, tracks, path } from '../src/course.ts'
+import { concepts, conceptLink, descendants, route } from '../src/concepts.ts'
 import { questions, scoresFrom, itemKey, validAnswers } from '../src/questions.ts'
 import { lessons } from '../src/lessons.ts'
+import { normalize } from '../src/lib/site.ts'
 import katex from 'katex'
 
-const macros = { '\\dd': '\\mathrm{d}', '\\R': '\\mathbb{R}', '\\divg': '\\operatorname{div}' }
+const macros = {
+  '\\R': '\\mathbb{R}',
+  '\\C': '\\mathbb{C}',
+  '\\Z': '\\mathbb{Z}',
+  '\\dd': '\\mathrm{d}',
+  '\\grad': '\\operatorname{grad}',
+  '\\curl': '\\operatorname{curl}',
+  '\\divg': '\\operatorname{div}',
+  '\\Tr': '\\operatorname{Tr}',
+}
 const render = (math) =>
   katex.renderToString(math, { macros: { ...macros }, strict: 'ignore', throwOnError: true, trust: false })
 
@@ -37,10 +48,77 @@ test('Each chapter, experiment, example and question has a valid destination', (
   }
 })
 
+const inline = (text) => {
+  assert.equal(text.split('$').length % 2, 1, 'Unbalanced $ in: ' + text)
+  for (const match of text.replace(/\$\$([^$]+)\$\$/g, (_, m) => (render(m), '')).matchAll(/\$([^$\n]+)\$/g))
+    render(match[1])
+}
+
+test('Tracks list every chapter once', () => {
+  assert.deepEqual(
+    [...path].sort((a, b) => a - b),
+    chapters.map((_, i) => i),
+  )
+  assert.equal(new Set(tracks.map((t) => t.name)).size, tracks.length)
+})
+
+test('The concept map is a connected prerequisite order that follows the reading path', () => {
+  const place = new Map(concepts.map((c, i) => [c.id, [path.indexOf(c.ch), i]]))
+  assert.equal(place.size, concepts.length, 'Concept ids are unique')
+  assert.equal(new Set(concepts.map((c) => c.name)).size, concepts.length)
+  for (const [n, lesson] of lessons.entries()) {
+    if (n === 5) continue
+    const parts = new Set(concepts.filter((c) => c.ch === n).map((c) => c.part))
+    assert.ok(parts.size > 1, 'Chapter ' + n + ' has concepts')
+    for (const part of parts) assert.ok(lesson.parts[part - 1], n + ' · ' + part)
+  }
+  for (const c of concepts) {
+    assert.equal(c.needs.length === 0, c.id === 'chart', c.id)
+    assert.equal(new Set(c.needs).size, c.needs.length, c.id)
+    for (const id of c.needs) {
+      assert.ok(place.has(id), c.id + ' needs unknown ' + id)
+      const [a, i] = place.get(id),
+        [b, j] = place.get(c.id)
+      assert.ok(a < b || (a === b && i < j), id + ' must come before ' + c.id)
+    }
+    inline(c.gist)
+    if (c.math) render(c.math)
+    const steps = route(c.id).map((x) => x.id)
+    assert.equal(new Set(steps).size, steps.length)
+    assert.ok(c.id === 'chart' || steps[0] === 'chart', c.id)
+    for (const [i, id] of steps.entries())
+      for (const need of concepts.find((x) => x.id === id).needs) assert.ok(steps.indexOf(need) < i)
+  }
+  assert.equal(descendants('chart').size, concepts.length - 1)
+})
+
+test('The local tutor resolves concepts that have no experiment of their own', () => {
+  for (const c of concepts) {
+    const reply = localAnswer(c.name + '是什么？')
+    assert.ok(reply.text.length > 20, c.id)
+    assert.notEqual(reply.link, '#labs', c.id)
+    inline(reply.text)
+  }
+  assert.equal(localAnswer('毛雷尔–嘉当形式是什么？').link, conceptLink('maurer-cartan'))
+  assert.equal(localAnswer('什么是德拉姆上同调？').link, conceptLink('de-rham'))
+  for (const [q, id] of [
+    ['诺特定理是什么？', 'noether'],
+    ['主丛是什么？', 'principal-bundle'],
+    ['高斯-科达齐方程', 'gauss-codazzi'],
+    ['福克普朗克方程', 'fokker-planck'],
+  ])
+    assert.equal(localAnswer(q).link, conceptLink(id), q)
+  for (const lab of labs) assert.ok(localAnswer(lab.name).link.startsWith(labLink(lab.id)), lab.id)
+  assert.ok(normalize('高斯–科达齐方程').includes(normalize('高斯-科达齐')))
+  assert.equal(localAnswer('绕孔环流').link, '#lab/stokes')
+  for (const lab of labs) inline(localAnswer('我在做「' + lab.name + '」实验。').text)
+})
+
 test('Quiz completion is per unique correct answer, not attempts, and corrupted records are rejected', () => {
   const answers = {}
   for (const [ch, items] of questions.entries()) {
-    assert.equal(items.length, 3)
+    assert.equal(items.length, 5)
+    assert.ok(new Set(items.map((q) => q.answer)).size > 1, 'Answers vary in chapter ' + ch)
     items.forEach((item, i) => {
       assert.ok(item.choices[item.answer])
       answers[itemKey(ch, i)] = item.answer
@@ -49,30 +127,36 @@ test('Quiz completion is per unique correct answer, not attempts, and corrupted 
   assert.ok(validAnswers(answers))
   assert.deepEqual(
     scoresFrom(answers),
-    chapters.map(() => 3),
+    chapters.map(() => 5),
   )
   answers['4-2'] = (answers['4-2'] + 1) % 3
   delete answers['3-1']
-  assert.deepEqual(scoresFrom(answers), [3, 3, 3, 2, 2, 3, 3, 3])
+  assert.deepEqual(
+    scoresFrom(answers),
+    chapters.map((_, i) => (i === 3 || i === 4 ? 4 : 5)),
+  )
   for (const bad of [
     null,
     [],
     { a: 1 },
     { '1-2': 8 },
-    { '8-0': 0 },
+    { '16-0': 0 },
     { '01-0': 1 },
-    { '0-3': 1 },
+    { '0-5': 1 },
     { '7-0': null },
     'test',
   ])
     assert.equal(validAnswers(bad), false)
 })
 
-test('Chapters 0 and 6–7 extend the original routes and stored quiz keys', () => {
+test('Later chapters extend the original routes and stored quiz keys', () => {
   assert.ok(validAnswers({ '1-0': 1, '3-2': 1, '5-1': 0 }))
-  assert.deepEqual(scoresFrom({ '1-0': 1, '3-2': 1, '5-1': 0 }), [0, 1, 0, 1, 0, 1, 0, 0])
-  assert.ok(isChapter(0) && isChapter(7))
-  for (const value of [null, '0', -1, 3.1, 8]) assert.equal(isChapter(value), false)
+  assert.deepEqual(
+    scoresFrom({ '1-0': 1, '3-2': 1, '5-1': 0 }),
+    chapters.map((_, i) => ([1, 3, 5].includes(i) ? 1 : 0)),
+  )
+  assert.ok(isChapter(0) && isChapter(15))
+  for (const value of [null, '0', -1, 3.1, 16]) assert.equal(isChapter(value), false)
   for (const [i, ch] of chapters.entries()) {
     if (i === 5) continue
     const reply = localAnswer(ch.question)

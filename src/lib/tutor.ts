@@ -1,5 +1,15 @@
 import { analyzeForm, type FormDegree } from './symbolicExterior.ts'
 import { chapters, labs, labLink, type LabId } from '../course.ts'
+import { concepts, conceptLink } from '../concepts.ts'
+import type { Concept } from '../chapters/types.ts'
+import * as riemann from '../chapters/riemann.ts'
+import * as cohomology from '../chapters/cohomology.ts'
+import * as liegroup from '../chapters/liegroup.ts'
+import * as gauge from '../chapters/gauge.ts'
+import * as symplectic from '../chapters/symplectic.ts'
+import * as spectral from '../chapters/spectral.ts'
+import * as information from '../chapters/information.ts'
+import * as diffusion from '../chapters/diffusion.ts'
 
 export type Provider = 'local' | 'gemini' | 'openai'
 export interface Config {
@@ -82,7 +92,16 @@ export function readForm(input: string): { degree: FormDegree; values: string[] 
 }
 
 const tex = String.raw
+const packs = [riemann, cohomology, liegroup, gauge, symplectic, spectral, information, diffusion]
 const help: Record<LabId, string> = {
+  ...riemann.help,
+  ...cohomology.help,
+  ...liegroup.help,
+  ...gauge.help,
+  ...symplectic.help,
+  ...spectral.help,
+  ...information.help,
+  ...diffusion.help,
   polar: tex`在半径 r 处转过微小角度时，沿圆周的弧长约等于 r 乘以角度的弧度数。雅可比矩阵的两列分别表示沿半径和角度运动的速度，长度是 1 和 r，方向相互垂直。
 $$g=J^\mathsf{T}J=\mathrm{diag}(1,r^2)$$
 把半径改到零，角度就无法区分位置。改回直角坐标仍然可以描述这里的运动。`,
@@ -127,6 +146,7 @@ $$\omega=B_1^\mathsf T\phi+B_2\psi+h$$
 把端点夹角调为 120°、进度调为 50%。沿直线走到的中点半径只有 0.5，沿测地线走到的点半径仍为 1。流匹配可利用这种路径的切向速度构造训练目标。`,
 }
 const terms: [LabId, RegExp][] = [
+  ...packs.flatMap((p) => p.terms),
   ['gauss', /角亏|高斯.{0,3}博内|gauss.{0,3}bonnet|欧拉示性|亏格|总曲率/i],
   ['jacobi', /雅可比场|jacobi field|测地线?偏离|共轭点|经线|双曲平面/i],
   ['polar', /极坐标|雅可比|坐标图|线性化|jacobian|链式法则/i],
@@ -140,8 +160,16 @@ const terms: [LabId, RegExp][] = [
   ['stokes', /边界|斯托克斯|stokes|环流|闭形式|恰当|孔洞|上同调|格林/i],
   ['wedge', /楔|∧|面积|行列式|反对称|wedge/i],
   ['symbolic', /微分形式|外微分|d[²2]|d\^2|符号|旋度|散度|偏导|求导/i],
-  ['bundle', /张量|纤维|切空间|切向量|余切|度量|底点|曲面|流形|曲率/i],
 ]
+const broad = /张量|纤维|切空间|切向量|余切|度量|底点|曲面|流形|曲率/i
+/** The longest concept name found in the question wins, so 截面曲率 is not read as 曲率. */
+function findConcept(q: string) {
+  const flat = (s: string) => s.toLowerCase().replace(/[\s\-\u2010-\u2015]/g, '')
+  const text = flat(q)
+  const size = (c: Concept) =>
+    Math.max(0, ...[c.name, c.en].map(flat).map((name) => (text.includes(name) ? name.length : 0)))
+  return concepts.filter(size).sort((a, b) => size(b) - size(a))[0]
+}
 export function localAnswer(q: string): Message {
   const answer = (text: string, link?: string): Message => ({
     role: 'assistant',
@@ -154,7 +182,7 @@ export function localAnswer(q: string): Message {
       '试着先回答两个问题。\n\n1. 沿等温线走，温度的微分读数是多少？\n2. 在去掉原点的平面上，闭形式沿一圈的积分一定是零吗？\n\n可以进入随堂自测，选择章节答题并查看解析。',
       '#quiz',
     )
-  const fromLab = labs.find((l) => q.startsWith('我在做「' + l.name + '」'))
+  const fromLab = labs.find((l) => q.includes(l.name))
   if (fromLab) return answer(help[fromLab.id], labLink(fromLab.id))
   try {
     const input = readForm(q)
@@ -194,6 +222,12 @@ export function localAnswer(q: string): Message {
   if (chapter === 3) return answer(help.stokes, labLink('stokes'))
   if (chapter === 6) return answer(help.curvature, labLink('curvature'))
   if (chapter === 7) return answer(help.jacobi, labLink('jacobi'))
+  const own = chapter > 7 && labs.find((l) => l.ch === chapter)
+  if (own)
+    return answer(
+      '先打开实验「' + own.name + '」，对着画面看下面的说明。\n\n' + help[own.id],
+      labLink(own.id),
+    )
   if (/推前|拉回|pullback|pushforward/i.test(q))
     return answer(
       tex`推前把参数速度 v 送到 $Jv$。拉回把目标上的线性测量带回参数空间。两者的联系是 $(F^*\alpha)(v)=\alpha(Jv)$。用列向量写测量系数，就得到 $J^\mathsf T\alpha$。`,
@@ -204,18 +238,37 @@ export function localAnswer(q: string): Message {
       tex`普通导数只看向量分量的变化，协变导数还要计入局部基的变化。在嵌入欧氏空间的曲面上，把沿路径的空间导数投影到切平面，就得到诱导联络的协变导数。匀速大圆的加速度始终指向球心，所以它的切向投影为零。`,
       '#ch6?part=4',
     )
+  if (chapter === 5)
+    return answer(
+      '每个实验都配了一个可单独运行的 Python 示例。先读公式旁的几何直觉，再看代码怎样算同一个量，最后拿一个能手算的例子核对断言。',
+      '#ch5',
+    )
   if (chapter === 4)
     return answer(
       '可以从三个问题开始。更新参数时，用什么度量衡量距离？旋转分子时，哪些输出应跟着旋转？预测流动时，有没有必须严格满足的守恒条件？\n\n这分别对应自然梯度、等变网络和离散 Hodge 分解。',
       '#ch4',
     )
-  if (/hodge|星算子|对偶星|★|⋆/i.test(q) && !/分解|调和|拉普拉斯/.test(q))
+  if (/hodge|星算子|对偶星|★|⋆/i.test(q) && !/分解|调和|拉普拉斯|decomposition|laplac/i.test(q))
     return answer(
       tex`Hodge 星使用度量和定向，把 k-形式映射成 (n−k)-形式。在标准三维欧氏空间里，$\star\mathrm dx=\mathrm dy\wedge\mathrm dz$。这让一支向量的法向通量可以写成面积形式。试着在计算器输入 1、0、0 三个分量。`,
       labLink('symbolic'),
     )
-  const topic = terms.find(([, re]) => re.test(q))?.[0]
-  if (topic) return answer(help[topic], labLink(topic))
+  const topic = terms.find(([, re]) => re.test(q))
+  const concept = findConcept(q)
+  // A full concept name from another chapter beats a shorter keyword, e.g. 德拉姆上同调 over 上同调.
+  const lab = topic && labs.find((l) => l.id === topic[0])!
+  // From chapter 8 on, `help` walks through the lab picture, so a named concept gets its definition instead.
+  const define =
+    concept &&
+    (concept.ch > 7 ||
+      (lab && concept.ch !== lab.ch && concept.name.length >= topic![1].exec(q)![0].length))
+  if (lab && !define) return answer(help[lab.id], labLink(lab.id))
+  if (concept)
+    return answer(
+      concept.gist + (concept.math ? '\n$$' + concept.math + '$$' : ''),
+      conceptLink(concept.id),
+    )
+  if (broad.test(q)) return answer(help.bundle, labLink('bundle'))
   return answer(
     '本地模式按课程主题查找讲解，也可以计算 d(表达式)。这条问题没有匹配到合适的解释。可试试“余切向量”“楔积”“斯托克斯”“自然梯度”或“等变性”。',
     '#labs',

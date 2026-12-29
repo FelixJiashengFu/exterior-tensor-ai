@@ -9,8 +9,8 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { useState } from 'react'
-import { type Answers, itemKey, questions, scoresFrom, total } from '../questions'
-import { chapters, chapterLink, two } from '../course'
+import { type Answers, isDone, itemKey, questions, scoresFrom, total } from '../questions'
+import { chapters, chapterLink, path, two } from '../course'
 
 interface Props {
   ch?: number
@@ -28,10 +28,7 @@ export function Quiz({ ch, answers, change, persistent }: Props) {
     setConfirm(false)
   }
   if (ch !== undefined) return <QuizSet ch={ch} answers={answers} change={change} persistent={persistent} />
-  const next = Math.max(
-    0,
-    scores.findIndex((score) => score < 3),
-  )
+  const next = path.find((i) => !isDone(i, scores[i])) ?? path[0]
   return (
     <div className="wrap inner-page quiz-index">
       <div className="crumb">
@@ -42,7 +39,7 @@ export function Quiz({ ch, answers, change, persistent }: Props) {
       <div className="page-title">
         <div>
           <h1>随堂自测</h1>
-          <p>每章 3 题。答题后查看解析，全部答对即完成该章。</p>
+          <p>每章 5 题。答题后查看解析，全部答对即完成该章。</p>
         </div>
         <a href={'#quiz/' + next} className="btn primary">
           {!Object.keys(answers).length ? '开始自测' : correct === total ? '查看解析' : '继续自测'}
@@ -55,23 +52,23 @@ export function Quiz({ ch, answers, change, persistent }: Props) {
             {correct} <small>/ {total} 题答对</small>
           </h2>
           <span>
-            {mistakes} 道待订正 · {scores.filter((s) => s === 3).length} 章已完成
+            {mistakes} 道待订正 · {scores.filter((s, i) => isDone(i, s)).length} 章已完成
           </span>
         </div>
         <progress value={correct} max={total} aria-label="已答对题目数" />
       </section>
       <div className="lab-index">
-        {chapters.map((chapter, i) => (
+        {path.map((i) => (
           <a key={i} href={'#quiz/' + i} className={'quiz-row c' + i}>
             <small>{two(i)}</small>
-            <strong>{chapter.name}</strong>
+            <strong>{chapters[i].name}</strong>
             <span>
-              {scores[i] === 3 ? (
+              {isDone(i, scores[i]) ? (
                 <>
                   <CheckCircle2 size={17} /> 已完成
                 </>
               ) : (
-                scores[i] + ' / 3'
+                scores[i] + ' / ' + questions[i].length
               )}
             </span>
             <ChevronRight size={18} />
@@ -119,6 +116,8 @@ function QuizSet({ ch, answers, change, persistent }: Props & { ch: number }) {
     q = list[index]
   const count = scoresFrom(answers)[ch]
   const ok = q.answer === selected
+  const done = isDone(ch, count)
+  const following = path[path.indexOf(ch) + 1]
   const retry = () => {
     const updated = { ...answers }
     delete updated[key]
@@ -163,14 +162,14 @@ function QuizSet({ ch, answers, change, persistent }: Props & { ch: number }) {
       </div>
       {finished ? (
         <section className="question summary">
-          <h2>{count === 3 ? '本章完成' : '本章答对 ' + count + ' / 3 题'}</h2>
+          <h2>{done ? '本章完成' : '本章答对 ' + count + ' / ' + list.length + ' 题'}</h2>
           <p>
-            {count === 3
+            {done
               ? '你已经答对本章全部题目。点击题号可以回看解析。'
               : '可以回到尚未答对的题目，或重新阅读本章。'}
           </p>
           <div className="actions">
-            {count !== 3 && (
+            {!done && (
               <button
                 className="btn primary"
                 onClick={() => move(list.findIndex((item, i) => answers[itemKey(ch, i)] !== item.answer))}
@@ -178,8 +177,8 @@ function QuizSet({ ch, answers, change, persistent }: Props & { ch: number }) {
                 回到未完成的题目
               </button>
             )}
-            {count === 3 && ch + 1 < chapters.length && (
-              <a className="btn primary" href={chapterLink(ch + 1)}>
+            {done && following !== undefined && (
+              <a className="btn primary" href={chapterLink(following)}>
                 学习下一章 <ArrowRight size={18} />
               </a>
             )}
@@ -190,7 +189,7 @@ function QuizSet({ ch, answers, change, persistent }: Props & { ch: number }) {
         </section>
       ) : (
         <section className="question">
-          <p className="question-meta">第 {index + 1} / 3 题 · 单选</p>
+          <p className="question-meta">第 {index + 1} / {list.length} 题 · 单选</p>
           <h2>{q.ask}</h2>
           <div className="choices">
             {q.choices.map((answer, i) => (
@@ -233,9 +232,9 @@ function QuizSet({ ch, answers, change, persistent }: Props & { ch: number }) {
             <button
               className="btn primary"
               disabled={selected === undefined}
-              onClick={() => (index === 2 ? setFinished(true) : move(index + 1))}
+              onClick={() => (index === list.length - 1 ? setFinished(true) : move(index + 1))}
             >
-              {index === 2 ? '查看结果' : '下一题'}
+              {index === list.length - 1 ? '查看结果' : '下一题'}
               <ArrowRight size={16} />
             </button>
           </div>

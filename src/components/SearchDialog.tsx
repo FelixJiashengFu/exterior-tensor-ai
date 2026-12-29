@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, BookOpen, FlaskConical, ListChecks, Search, X } from 'lucide-react'
+import { ArrowUpRight, BookOpen, FlaskConical, ListChecks, Search, Waypoints, X } from 'lucide-react'
 import { chapters, chapterLink, labs, labLink, two } from '../course'
+import { conceptLink, concepts } from '../concepts'
 import { lessons } from '../lessons'
 import { total } from '../questions'
 import { normalize, useDialog } from '../lib/site'
@@ -20,6 +21,20 @@ const entries = [
     kind: '实验 ' + two(i + 1),
     terms: [item.en, item.goal, item.tags, item.formula],
   })),
+  ...concepts.map((item) => ({
+    path: conceptLink(item.id),
+    icon: Waypoints,
+    title: item.name,
+    kind: '概念',
+    terms: [item.en, item.gist, item.math ?? ''],
+  })),
+  {
+    path: '#map',
+    icon: Waypoints,
+    title: '知识地图',
+    kind: concepts.length + ' 个概念',
+    terms: ['先修 依赖 学习路线 concept map'],
+  },
   ...lessons.flatMap(
     (lesson, n) =>
       lesson?.parts.map((part, i) => ({
@@ -43,12 +58,15 @@ export function SearchDialog({ close }: { close: () => void }) {
   const [index, setIndex] = useState(0)
   const dialog = useDialog(close)
   const input = useRef<HTMLInputElement>(null)
-  const results = entries.filter((e) =>
-    query
-      .trim()
-      .split(/\s+/)
-      .every((word) => normalize([e.title, e.kind, ...e.terms].join(' ')).includes(normalize(word))),
-  )
+  const exact = (e: { title: string }) => Number(normalize(e.title) === normalize(query))
+  const results = entries
+    .filter((e) =>
+      query
+        .trim()
+        .split(/\s+/)
+        .every((word) => normalize([e.title, e.kind, ...e.terms].join(' ')).includes(normalize(word))),
+    )
+    .sort((a, b) => exact(b) - exact(a))
   useEffect(() => {
     input.current?.focus()
   }, [])
@@ -61,7 +79,7 @@ export function SearchDialog({ close }: { close: () => void }) {
         <Search size={21} />
         <input
           ref={input}
-          placeholder="搜索章节、实验、公式与正文…"
+          placeholder="搜索章节、概念、实验与公式…"
           aria-label="站内搜索"
           role="combobox"
           aria-expanded={true}

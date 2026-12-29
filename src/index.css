@@ -429,6 +429,38 @@ footer {
   --local: #23619a;
   --tint: #f0f7ff;
 }
+.c8 {
+  --local: #9c3576;
+  --tint: #fff4fa;
+}
+.c9 {
+  --local: #3f6a1e;
+  --tint: #f5faef;
+}
+.c10 {
+  --local: #7d4a10;
+  --tint: #fdf7ec;
+}
+.c11 {
+  --local: #5a3fb5;
+  --tint: #f6f4ff;
+}
+.c12 {
+  --local: #0b678c;
+  --tint: #eff8fd;
+}
+.c13 {
+  --local: #a03d1d;
+  --tint: #fff6f0;
+}
+.c14 {
+  --local: #1c6a58;
+  --tint: #effaf6;
+}
+.c15 {
+  --local: #8b2f5f;
+  --tint: #fdf4f8;
+}
 @media (max-width: 1120px) {
   :root {
     --gutter: 4vw;
