@@ -9,7 +9,16 @@ import {
   ListChecks,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { type LabId, labs, labLink, two } from '../course'
+import { type LabId, chapterLink, chapters, labs, labLink, path, two } from '../course'
+import { notes as riemann } from '../chapters/riemann'
+import { notes as cohomology } from '../chapters/cohomology'
+import { notes as liegroup } from '../chapters/liegroup'
+import { notes as gauge } from '../chapters/gauge'
+import { notes as symplectic } from '../chapters/symplectic'
+import { notes as spectral } from '../chapters/spectral'
+import { notes as information } from '../chapters/information'
+import { notes as diffusion } from '../chapters/diffusion'
+import type { CodeNote } from '../chapters/types'
 import { saveFile, useCopy } from '../lib/site'
 import { ChapterNav } from './Lesson'
 import { MathTex } from './MathTex'
@@ -18,8 +27,17 @@ import '../styles/code.css'
 const files = import.meta.glob<string>('../examples/*.py', { query: '?raw', import: 'default', eager: true })
 const source = (id: LabId) => files['../examples/' + id + '.py'].trim()
 const tex = String.raw
+const at = path.indexOf(5)
 // Each snippet is also an independently executable Python file.
-const entries: Record<LabId, [string, string, string, string, string]> = {
+const entries: Record<LabId, CodeNote> = {
+  ...riemann,
+  ...cohomology,
+  ...liegroup,
+  ...gauge,
+  ...symplectic,
+  ...spectral,
+  ...information,
+  ...diffusion,
   polar: [
     '极坐标与线性化',
     tex`F(q+\Delta)-F(q)\approx DF_q\,\Delta`,
@@ -219,7 +237,7 @@ export function RosettaStone() {
             ))}
           </select>
           <p className="small-note">
-            坐标、曲率、测地线偏离与角亏示例仅用 Python 标准库。其余示例使用 PyTorch，分子等变性还需{' '}
+            第 0 章与第 6–15 章的示例仅用 Python 标准库。其余示例使用 PyTorch，分子等变性还需{' '}
             <a href="https://e3nn.org/" target="_blank" rel="noreferrer">
               e3nn
             </a>
@@ -273,16 +291,16 @@ export function RosettaStone() {
         </div>
       </div>
       <div className="end-links">
-        <a className="text-link" href="#ch4">
+        <a className="text-link" href={chapterLink(path[at - 1])}>
           <ArrowLeft size={16} />
-          上一章
+          {chapters[path[at - 1]].name}
         </a>
         <a className="btn primary" href="#quiz/5">
           本章自测
           <ListChecks size={17} />
         </a>
-        <a className="text-link" href="#ch6">
-          下一章
+        <a className="text-link" href={chapterLink(path[at + 1])}>
+          {chapters[path[at + 1]].name}
           <ArrowRight size={16} />
         </a>
       </div>

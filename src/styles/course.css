@@ -341,6 +341,17 @@ textarea::placeholder {
   margin-top: 16px;
   color: var(--local);
 }
+.chapter-concepts {
+  margin-top: 34px;
+  border-top: 1px solid var(--line);
+}
+.chapter-concepts h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  margin: 28px 0 14px;
+}
 .references {
   margin-top: 34px;
   border-top: 1px solid var(--line);
@@ -713,6 +724,7 @@ textarea::placeholder {
   .end-links .text-link {
     font-size: 14px;
     gap: 4px;
+    white-space: normal;
   }
   .lesson-rail h2 {
     width: 100%;

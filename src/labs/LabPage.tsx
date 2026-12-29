@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, ChevronRight, ListChecks } from 'lucide-react'
 import { lazy, useState } from 'react'
-import { type Lab, chapters, chapterLink, labs, labLink, two } from '../course'
+import { type Lab, chapters, chapterLink, labs, labLink, trackOf, two } from '../course'
 import { type Ask } from '../components/Lesson'
 import { recall, remember } from '../lib/site'
 import { LabInfo, type Snapshot } from './tools'
@@ -20,6 +20,14 @@ const components = {
   hodge: lazy(() => import('./Hodge')),
   equivariance: lazy(() => import('./Equivariance')),
   flow: lazy(() => import('./Flow')),
+  ricci: lazy(() => import('./Ricci')),
+  persistence: lazy(() => import('./Persistence')),
+  lie: lazy(() => import('./Lie')),
+  chern: lazy(() => import('./Chern')),
+  symplectic: lazy(() => import('./Symplectic')),
+  spectrum: lazy(() => import('./Spectrum')),
+  information: lazy(() => import('./Information')),
+  diffusion: lazy(() => import('./Diffusion')),
 }
 export default function LabPage({ lab, ask }: { lab: Lab; ask: Ask }) {
   const [revision, increment] = useState(0)
@@ -86,18 +94,21 @@ export default function LabPage({ lab, ask }: { lab: Lab; ask: Ask }) {
           <h1>{lab.name}</h1>
           <p>{lab.goal}</p>
         </div>
-        <div className="switch-labs" role="group" aria-label="选择实验">
-          {labs.map((entry, j) => (
-            <a
-              key={j}
-              href={labLink(entry.id)}
-              aria-current={j === i ? 'page' : undefined}
-              title={entry.name}
-              aria-label={two(j + 1) + ' ' + entry.name}
-            >
-              {two(j + 1)}
-            </a>
-          ))}
+        <div className="switch-labs" role="group" aria-label="同一主题的实验">
+          {labs.map(
+            (entry, j) =>
+              trackOf(entry.ch) === trackOf(lab.ch) && (
+                <a
+                  key={j}
+                  href={labLink(entry.id)}
+                  aria-current={j === i ? 'page' : undefined}
+                  title={entry.name}
+                  aria-label={two(j + 1) + ' ' + entry.name}
+                >
+                  {two(j + 1)}
+                </a>
+              ),
+          )}
         </div>
       </div>
       <LabInfo.Provider value={{ lab, ask, reset, saved, pin, restore, persistent }}>

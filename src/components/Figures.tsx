@@ -1,4 +1,13 @@
+import { useEffect, useState } from 'react'
 import { useCanvas } from '../lib/canvas'
+import riemann from './art/riemann'
+import cohomology from './art/cohomology'
+import liegroup from './art/liegroup'
+import gauge from './art/gauge'
+import symplectic from './art/symplectic'
+import spectral from './art/spectral'
+import information from './art/information'
+import diffusion from './art/diffusion'
 import { gaussBonnet, type GaussMesh } from '../lib/gauss'
 import { vCross, vNormalize, vSub } from '../lib/math3d'
 import { arrow, curve, dot, line, projection, surfaceMesh, type Pt } from '../lib/plot'
@@ -251,9 +260,28 @@ function triangulation(ctx: Ctx) {
   dot(ctx, screen[selected], 3.6, '#d4551f', '#fff')
 }
 
-const illustrations = [polar, sheet, wedge, boundary, network, code, curvature, triangulation]
+const illustrations = [
+  polar,
+  sheet,
+  wedge,
+  boundary,
+  network,
+  code,
+  curvature,
+  triangulation,
+  riemann,
+  cohomology,
+  liegroup,
+  gauge,
+  symplectic,
+  spectral,
+  information,
+  diffusion,
+]
 export function ChapterArt({ chapter }: { chapter: number }) {
+  const [near, setNear] = useState(false)
   const ref = useCanvas((ctx, w, h) => {
+    if (!near) return
     const s = Math.min(w / 210, h / 120)
     ctx.translate(w / 2 - s * 110, h / 2 - s * 60)
     ctx.scale(s, s)
@@ -261,6 +289,17 @@ export function ChapterArt({ chapter }: { chapter: number }) {
     ctx.lineCap = 'round'
     illustrations[chapter](ctx)
   })
+  // Some pictures solve a small eigenvalue problem first. Leave that until they are about to show.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setNear(true)
+      },
+      { rootMargin: '200px' },
+    )
+    observer.observe(ref.current!)
+    return () => observer.disconnect()
+  }, [])
   return <canvas className="chapter-art" ref={ref} aria-hidden="true" />
 }
 

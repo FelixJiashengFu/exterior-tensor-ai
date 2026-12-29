@@ -1,0 +1,235 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.concept {
+  border: 1px solid color-mix(in srgb, var(--local) 24%, white);
+  background: var(--tint);
+  color: var(--local);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.concept:hover {
+  border-color: var(--local);
+}
+.board {
+  position: relative;
+}
+.board > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.board > svg path {
+  fill: none;
+  stroke-width: 1.6;
+  opacity: 0.5;
+}
+.board > svg path.before {
+  stroke: var(--blue);
+}
+.board > svg path.after {
+  stroke: #d8491d;
+}
+.board section {
+  margin-top: 30px;
+}
+.board h2 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.board h2 small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 12px;
+}
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.lane {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: white;
+  padding: 14px 16px 18px;
+}
+.lane > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.lane > a small {
+  font: 600 13px var(--mono);
+  color: var(--local);
+}
+.lane > a svg {
+  margin-left: auto;
+  flex: none;
+  color: var(--muted);
+}
+.lane > a:hover,
+.lane > a:hover svg {
+  color: var(--local);
+}
+.lane p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.board .concept {
+  position: relative;
+  z-index: 2;
+}
+.concept[data-state='current'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.concept[data-state='before'] {
+  background: #e7efff;
+  border-color: var(--blue);
+  color: var(--accent);
+}
+.concept[data-state='after'] {
+  background: #fff1ea;
+  border-color: #d8491d;
+  color: #a83610;
+}
+.concept[data-state='dim'] {
+  background: white;
+  border-color: var(--line);
+  color: var(--muted);
+}
+.map-hint {
+  color: var(--muted);
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+.map-hint:empty {
+  display: none;
+}
+.map-key {
+  display: flex;
+  gap: 18px;
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.map-key span::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  margin-right: 7px;
+  vertical-align: -1px;
+  background: var(--ink);
+}
+.map-key .before::before {
+  background: var(--blue);
+}
+.map-key .after::before {
+  background: #d8491d;
+}
+.concept-detail {
+  position: relative;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+}
+.concept-detail > .icon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.concept-detail .eyebrow {
+  color: var(--local);
+}
+.concept-detail h2 {
+  font-size: 26px;
+  margin: 4px 40px 8px 0;
+}
+.concept-detail > p {
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.9;
+  max-width: 48em;
+}
+.concept-detail .math-display {
+  color: var(--ink);
+}
+.concept-detail h3 {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 18px 0 8px;
+}
+.concept-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 10px;
+}
+.concept-links .text-link {
+  white-space: normal;
+}
+.concept-detail details {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.concept-detail summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+.concept-detail summary svg {
+  vertical-align: -3px;
+  margin: 0 6px;
+  color: var(--local);
+}
+.concept-detail ol {
+  columns: 4 180px;
+  margin-top: 12px;
+  padding-left: 1.9em;
+  font-size: 15px;
+  line-height: 2;
+}
+.concept-detail li::marker {
+  color: var(--muted);
+  font: 13px var(--mono);
+}
+.concept-detail li a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+@media (max-width: 1000px) {
+  .lanes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .board h2 small {
+    display: block;
+    margin: 2px 0 0;
+  }
+  .concept-detail {
+    padding: 18px;
+  }
+  .concept {
+    padding: 6px 10px;
+  }
+}

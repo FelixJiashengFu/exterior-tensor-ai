@@ -1,3 +1,12 @@
+import { quiz as riemann } from './chapters/riemann.quiz.ts'
+import { quiz as cohomology } from './chapters/cohomology.quiz.ts'
+import { quiz as liegroup } from './chapters/liegroup.quiz.ts'
+import { quiz as gauge } from './chapters/gauge.quiz.ts'
+import { quiz as symplectic } from './chapters/symplectic.quiz.ts'
+import { quiz as spectral } from './chapters/spectral.quiz.ts'
+import { quiz as information } from './chapters/information.quiz.ts'
+import { quiz as diffusion } from './chapters/diffusion.quiz.ts'
+
 export type Question = {
   ask: string
   choices: string[]
@@ -28,6 +37,20 @@ export const questions: Question[][] = [
       answer: 0,
       reason: '拉回按转置矩阵作用在系数列上。先推前速度再测量，与先拉回测量再作用在原速度上，结果相同。',
     },
+    {
+      ask: '映射 (x, y) ↦ (eˣ cos y, eˣ sin y) 的雅可比行列式处处大于零。由此能推出什么？',
+      review: ['复习局部可逆', '#ch0?part=5'],
+      choices: ['每一点附近都能反解', '它在整个平面上是单射', '像集是整个平面'],
+      answer: 0,
+      reason: '行列式是 e²ˣ，反函数定理只保证局部可逆。把 y 增加 2π，像点不变，所以整体不是单射。原点也不在像集里。',
+    },
+    {
+      ask: '取 X = ∂/∂x，Y = x ∂/∂y，约定 [X, Y]f = X(Yf) − Y(Xf)。李括号等于什么？',
+      review: ['手算一个李括号', '#ch0?part=6'],
+      choices: ['0', '−∂/∂y', '∂/∂y'],
+      answer: 2,
+      reason: 'Y 的系数 x 沿 X 的变化率是 1，X 的系数是常数，所以剩下 ∂/∂y。坐标偏导可以交换次序，乘上变系数以后就未必了。',
+    },
   ],
   [
     {
@@ -50,6 +73,20 @@ export const questions: Question[][] = [
       choices: ['45°', '180°', '90°'],
       answer: 2,
       reason: '区域面积为 2π，曲率为 1/4。曲率对面积的积分是 π/2，等于 90°。半径的贡献刚好消去。',
+    },
+    {
+      ask: '平面极坐标的度量为 diag(1, r²)。在 r = 3 处，把 dθ 升指标，得到哪支向量？',
+      review: ['复习升降指标', '#ch1?part=5'],
+      choices: ['9 ∂/∂θ', '∂/∂θ', '(1/9) ∂/∂θ'],
+      answer: 2,
+      reason: '升指标用逆度量，角向分量是 1/r² = 1/9。误用度量本身才会得到 9。∂/∂θ 在这里长 3，所以结果的长度是 1/3。',
+    },
+    {
+      ask: '用两段弧覆盖圆，线丛在两处重叠上的转移函数分别是 +1 和 −1。哪句话正确？',
+      review: ['复习转移函数', '#ch1?part=6'],
+      choices: ['它与圆柱同构', '它的每个连续截面都有零点', '它不满足余圈条件'],
+      answer: 1,
+      reason: '这是莫比乌斯带。两段弧没有三重重叠，余圈条件自动成立。沿圆走一圈，截面的数值要变号，由介值定理，途中必有零点。',
     },
   ],
   [
@@ -74,6 +111,20 @@ export const questions: Question[][] = [
       answer: 0,
       reason: '交换两列，行列式变号。取模平方后，负号不再影响概率密度。若两列相同，行列式为零。',
     },
+    {
+      ask: '取 v = (0, 2, 0)，右手坐标系中的通量形式 ι_v(dx∧dy∧dz) 等于什么？',
+      review: ['复习内乘与通量', '#ch2?part=5'],
+      choices: ['2 dz∧dx', '2 dx∧dz', '2 dy'],
+      answer: 0,
+      reason: 'dx∧dy∧dz = dy∧dz∧dx。把 v 填进第一个空位，dy 读出 2，剩下 dz∧dx。写成 2 dx∧dz 就差了一个负号。',
+    },
+    {
+      ask: '保持 dx∧dy 的定向，把平面面积形式按 (θ, r) 的次序写出来，应是什么？',
+      review: ['复习定向与体积形式', '#ch2?part=6'],
+      choices: ['r dθ∧dr', '−r dθ∧dr', 'dθ∧dr'],
+      answer: 1,
+      reason: 'dx∧dy = r dr∧dθ，交换次序得到 −r dθ∧dr。(θ, r) 是负向坐标，直接套用 √det g 的公式会丢掉这个负号。',
+    },
   ],
   [
     {
@@ -97,6 +148,20 @@ export const questions: Question[][] = [
       answer: 1,
       reason: '如果存在全局单值势函数，那么沿任何闭路的积分都为零。绕孔得到非零积分排除了这种可能。',
     },
+    {
+      ask: '取平面向量场 X = (x, −y) 和面积形式 ω = dx∧dy，李导数 L_X ω 等于什么？',
+      review: ['用嘉当公式计算', '#ch3?part=5'],
+      choices: ['2ω', '0', '−2ω'],
+      answer: 1,
+      reason: '因为 dω = 0，嘉当公式只剩 d(ι_X ω)，系数是散度 1 − 1 = 0。流沿 x 拉伸、沿 y 压缩，形状改变，面积不变。',
+    },
+    {
+      ask: '时空中没有电荷与电流时，麦克斯韦方程写成 dF = 0 和 d⋆F = 0。哪一行不用度量就能写出？',
+      review: ['复习两行方程', '#ch3?part=6'],
+      choices: ['d⋆F = 0', '两行都离不开度量', 'dF = 0'],
+      answer: 2,
+      reason: 'F = dA，再由 d² = 0 就得到 dF = 0，只用了外微分。星算子由度量和定向规定，所以 d⋆F = 0 离不开度量。',
+    },
   ],
   [
     {
@@ -119,6 +184,20 @@ export const questions: Question[][] = [
       choices: ['力始终不变', 'F(Rx + t) = RF(x)', 'F(Rx + t) = RF(x) + t'],
       answer: 1,
       reason: '力是方向向量，应随旋转而改变分量。整体平移只改变位置，不会给力增加平移向量。',
+    },
+    {
+      ask: '一个模型的注意力权重只依赖两点距离，向量输出是相对位移的加权和。把输入分子换成镜像，向量输出会怎样？',
+      review: ['区分 E(3) 与 SE(3)', '#ch4?part=5'],
+      choices: ['保持不变', '整体反号', '变成原输出的镜像'],
+      answer: 2,
+      reason: '反射不改变距离，权重不变，相对位移跟着反射，所以输出也成镜像。它的标量输出对两种镜像构型相同，分不出手性。',
+    },
+    {
+      ask: '曲率为 −1 的双曲平面里，测地圆的半径从 5 增加到 6，周长约变为原来的几倍？',
+      review: ['比较两种圆周长', '#ch4?part=6'],
+      choices: ['2.72 倍', '1.2 倍', '1.44 倍'],
+      answer: 0,
+      reason: '周长是 2π sinh r。半径较大时 sinh r 约为 eʳ/2，半径加 1，周长约乘以 e。1.2 倍是欧氏圆周长的比值，1.44 倍是欧氏圆面积的比值。',
     },
   ],
   [
@@ -144,6 +223,20 @@ export const questions: Question[][] = [
       reason:
         '两个不同的单位向量的严格凸组合落在球内。直接沿大圆短弧插值可保持单位范数，对跖点则需额外选定路径。',
     },
+    {
+      ask: '单摆的哈密顿量为 H = p²/2 + V(q)。辛欧拉法先算出 p_new = p − h V′(q)，接着应怎样更新位置？',
+      review: ['查看辛积分代码', '#ch5?topic=symplectic'],
+      choices: ['q_new = q + h p_new', 'q_new = q + h p', 'q_new = q − h p_new'],
+      answer: 0,
+      reason: '位置用刚更新的动量，每一步映射的雅可比行列式就恰好为 1，保持相面积。两行都用旧值是显式欧拉法，单摆在低点附近会越荡越高。',
+    },
+    {
+      ask: '姿态矩阵 R 按机身坐标系中的角速度 w 转动，步长为 h。哪种更新能让 R 留在 SO(3) 中？',
+      review: ['复习留在 SO(3) 中的更新', '#ch10?part=6'],
+      choices: ['R + h R hat(w)', 'R + h hat(w)', 'R expm(h hat(w))'],
+      answer: 2,
+      reason: 'hat(w) 是反对称矩阵，它的指数是旋转矩阵，两个旋转相乘仍是旋转。逐元素相加会破坏 RᵀR = I。机身坐标里的角速度对应右乘。',
+    },
   ],
   [
     {
@@ -166,6 +259,20 @@ export const questions: Question[][] = [
       choices: ['空间加速度必须为零', '速度平行于曲面法向', '加速度在切平面上的投影为零'],
       answer: 2,
       reason: '这正是沿曲线的协变加速度为零。沿大圆匀速行进时，空间加速度指向球心，切向分量为零。',
+    },
+    {
+      ask: '平面极坐标取正交余标架 θ¹ = dr、θ² = r dφ。由结构方程求出的高斯曲率是多少？',
+      review: ['用结构方程求曲率', '#ch6?part=6'],
+      choices: ['0', '1/r²', '1'],
+      answer: 0,
+      reason: '由 dθ² = dr∧dφ 解出 ω¹₂ = −dφ，再求外微分得 0。标架沿圆周在转，联络形式不为零，平面的曲率仍是零。',
+    },
+    {
+      ask: '给定 g = I 和 b = diag(1, −1)，在整个参数区域上都取这两组常数。有曲面以它们为基本形式吗？',
+      review: ['检查相容条件', '#ch6?part=7'],
+      choices: ['有，是一块马鞍面', '有，是一段圆柱', '没有'],
+      answer: 2,
+      reason: 'g = I 给出 K = 0，det b / det g 却是 −1，高斯方程不成立。马鞍面 z = (x² − y²)/2 只在原点取到这两组数值。',
     },
   ],
   [
@@ -190,7 +297,29 @@ export const questions: Question[][] = [
       answer: 0,
       reason: '欧拉示性数是 128 − 384 + 256 = 0。总角亏为 2πχ，但正负角亏可以相互抵消。',
     },
+    {
+      ask: '单位球面上取极角不超过 60° 的球冠，边界纬圈上测地曲率的积分是多少？',
+      review: ['复习带边界的高斯–博内', '#ch7?part=6'],
+      choices: ['0', 'π', '2π'],
+      answer: 1,
+      reason: '球冠面积是 2π(1 − cos 60°) = π，χ = 1，没有尖角，所以边界项是 2π − π = π。只有赤道这样的大圆，边界项才为 0。',
+    },
+    {
+      ask: '抛物面 z = x² + y² 完备，处处 K > 0，却不紧致。为什么这与 Bonnet–Myers 定理不矛盾？',
+      review: ['核对定理的条件', '#ch7?part=8'],
+      choices: ['定理只适用于三维以上', '曲面没有边界', '曲率没有正的下界'],
+      answer: 2,
+      reason: 'K = 4/(1 + 4x² + 4y²)²，在远处趋于零，找不到常数 k > 0 使 K ≥ k 处处成立。处处为正还不够，要有一致的正下界。',
+    },
   ],
+  riemann,
+  cohomology,
+  liegroup,
+  gauge,
+  symplectic,
+  spectral,
+  information,
+  diffusion,
 ]
 export const total = questions.flat().length
 export type Answers = Record<string, number>
@@ -210,3 +339,4 @@ export function validAnswers(raw: unknown): raw is Answers {
 export function scoresFrom(answers: Answers) {
   return questions.map((items, c) => items.filter((q, i) => q.answer === answers[itemKey(c, i)]).length)
 }
+export const isDone = (ch: number, score: number) => score === questions[ch].length

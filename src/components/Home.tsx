@@ -1,13 +1,21 @@
-import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, FlaskConical, ListChecks } from 'lucide-react'
-import { chapters, chapterLink, labs, two } from '../course'
-import { total } from '../questions'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  CircleCheck,
+  FlaskConical,
+  ListChecks,
+  Waypoints,
+} from 'lucide-react'
+import { chapters, chapterLink, labs, path, tracks, two } from '../course'
+import { isDone, questions, total } from '../questions'
 import { ChapterArt } from './Figures'
 import { HeroManifoldCanvas } from './HeroManifoldCanvas'
 
 type HomeProps = { scores: number[]; last?: number }
 
 export function Home({ scores, last }: HomeProps) {
-  const completed = scores.filter((x) => x === 3).length
+  const completed = scores.filter((x, i) => isDone(i, x)).length
   return (
     <>
       <div className="hero" id="home">
@@ -22,7 +30,7 @@ export function Home({ scores, last }: HomeProps) {
               </span>
             </h1>
             <p>
-              从极坐标中的一小步出发，理解切向量、外微分与曲率。追踪测地线，探索几何如何进入等变网络和生成模型。
+              从极坐标中的一小步出发，理解切向量、外微分与曲率，再走进李群、规范场与谱几何，看它们怎样进入等变网络和生成模型。
             </p>
             <div className="actions">
               <a className="btn primary" href={chapterLink(last ?? 0)}>
@@ -62,29 +70,43 @@ export function Home({ scores, last }: HomeProps) {
               已完成 <b>{completed}</b> / {chapters.length} 章
             </span>
             <span className="tracks">
-              {scores.map((s, i) => (
+              {path.map((i) => (
                 <i key={i}>
-                  <span style={{ width: (s / 3) * 100 + '%' }} />
+                  <span style={{ width: (scores[i] / questions[i].length) * 100 + '%' }} />
                 </i>
               ))}
             </span>
           </a>
         </div>
-        <div className="pathways">
-          {chapters.map((ch, i) => (
-            <a key={ch.en} href={chapterLink(i)} className={'path-step c' + i}>
-              <div className="step-label">
-                <span>
-                  {i === 0 ? '预备篇' : i >= 6 ? '进阶篇' : 'CHAPTER'} {two(i)}
-                </span>
-                {scores[i] === 3 ? <CircleCheck size={18} aria-label="已完成" /> : <ArrowUpRight size={18} />}
-              </div>
-              <ChapterArt chapter={i} />
-              <h3>{ch.name}</h3>
-              <p>{ch.desc}</p>
-            </a>
-          ))}
-        </div>
+        {tracks.map((track) => (
+          <div key={track.name} className="track">
+            <h3 className="track-title">
+              {track.name}
+              <small>{track.desc}</small>
+            </h3>
+            <div className="pathways">
+              {track.chapters.map((i) => (
+                <a key={i} href={chapterLink(i)} className={'path-step c' + i}>
+                  <div className="step-label">
+                    <span>CHAPTER {two(i)}</span>
+                    {isDone(i, scores[i]) ? (
+                      <CircleCheck size={18} aria-label="已完成" />
+                    ) : (
+                      <ArrowUpRight size={18} />
+                    )}
+                  </div>
+                  <ChapterArt chapter={i} />
+                  <h4>{chapters[i].name}</h4>
+                  <p>{chapters[i].desc}</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+        <a className="text-link map-link" href="#map">
+          <Waypoints size={17} />
+          在知识地图中查看概念之间的先修关系
+        </a>
       </section>
     </>
   )
