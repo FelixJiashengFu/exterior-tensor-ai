@@ -1,0 +1,136 @@
+export const chapters = [
+  {
+    name: '纤维丛与张量丛',
+    en: 'Tensor bundles',
+    desc: '从切空间到平行移动',
+    question: '沿球面走一圈，为什么方向变了？',
+    tags: '切向量 余切 联络 度量 平行移动 Gauge Holonomy',
+  },
+  {
+    name: '微分形式与楔积',
+    en: 'Differential forms',
+    desc: '用反对称性理解有向面积',
+    question: '同一个平行四边形，为什么面积有正负？',
+    tags: '外代数 楔积 行列式 反对称 费米子 wedge',
+  },
+  {
+    name: '外微分与斯托克斯',
+    en: 'Exterior calculus',
+    desc: '连接局部变化与边界积分',
+    question: '只走一遍边界，能知道内部的旋转吗？',
+    tags: '斯托克斯 Stokes 梯度 旋度 散度 可微形式 de Rham d²=0',
+  },
+  {
+    name: '几何与现代 AI',
+    en: 'Geometric learning',
+    desc: '探索优化、等变与生成模型',
+    question: '怎样让模型尊重数据本身的几何？',
+    tags: '深度学习 网络 Fisher Hodge SE(3) CNN 流匹配',
+  },
+  {
+    name: '公式与代码',
+    en: 'Math to code',
+    desc: '把几何公式写进 PyTorch',
+    question: '从一个公式出发，怎样写出可检验的代码？',
+    tags: '罗塞塔 对照 速查 PyTorch Python e3nn',
+  },
+]
+export const labs = [
+  {
+    id: 'bundle',
+    ch: 1,
+    name: '切空间与余切配对',
+    en: 'Tangent space',
+    formula: String.raw`\alpha(v)`,
+    goal: '旋转切向量，让它沿着等值线移动。读数何时变为零？',
+    tags: '向量 纤维丛 层片 切平面 配对 曲率 manifold',
+  },
+  {
+    id: 'transport',
+    ch: 1,
+    name: '平行移动与和乐',
+    en: 'Parallel transport',
+    formula: String.raw`\Delta\theta`,
+    goal: '跟着向量绕曲面走一圈，比较起点和终点的方向。',
+    tags: '球面 环面 闭路 和乐 holonomy 曲率 规范等变 gauge',
+  },
+  {
+    id: 'wedge',
+    ch: 2,
+    name: '楔积与有向面积',
+    en: 'Wedge product',
+    formula: String.raw`\alpha\wedge\beta`,
+    goal: '拖动两支箭头，交换它们的顺序，再让它们重合。',
+    tags: 'det 行列式 面积 反对称 1-形式 2-形式',
+  },
+  {
+    id: 'slater',
+    ch: 2,
+    name: '双电子波函数',
+    en: 'Slater determinant',
+    formula: String.raw`\Psi(x_1,x_2)`,
+    goal: '交换两个同自旋电子的位置，比较波函数与概率密度。',
+    tags: 'Slater 行列式 量子化学 费米子 FermiNet 轨道 泡利 节点',
+  },
+  {
+    id: 'stokes',
+    ch: 3,
+    name: '斯托克斯定理',
+    en: 'Stokes’ theorem',
+    formula: String.raw`\int_{\partial D}\omega`,
+    goal: '消去内部共享边，再挖掉中心方格，看看环流去了哪里。',
+    tags: 'Stokes 格林 Green 积分 边界 上同调 孔洞 闭形式 恰当形式',
+  },
+  {
+    id: 'symbolic',
+    ch: 3,
+    name: '符号外微分计算器',
+    en: 'Exterior derivative',
+    formula: String.raw`\mathrm d^2=0`,
+    goal: '输入微分形式，逐步求出外微分、Hodge 对偶和二次外微分。',
+    tags: 'grad curl div 梯度 散度 旋度 dω 拉普拉斯 计算 符号',
+  },
+  {
+    id: 'gradient',
+    ch: 4,
+    name: '自然梯度下降',
+    en: 'Natural gradient',
+    formula: String.raw`g^{-1}\mathrm dL`,
+    goal: '改变损失等高线的扁平程度，用同一步长比较两条优化路径。',
+    tags: 'Fisher SGD GD 优化 K-FAC 信息几何 损失函数',
+  },
+  {
+    id: 'hodge',
+    ch: 4,
+    name: '离散 Hodge 分解',
+    en: 'Hodge decomposition',
+    formula: String.raw`\omega=\mathrm d\phi+\delta\psi+h`,
+    goal: '分离网格上的梯度、旋度与调和流，比较填洞前后的能量。',
+    tags: 'Hodge DEC 单纯形 GNN 上链 孔洞 PINN 守恒',
+  },
+  {
+    id: 'equivariance',
+    ch: 4,
+    name: '分子的 SE(3) 等变性',
+    en: 'Equivariance',
+    formula: String.raw`f(Rx)=Rf(x)`,
+    goal: '旋转或平移分子，检查能量、力和二阶张量的变换误差。',
+    tags: 'SO(3) e3nn 旋转 平移 等变网络 机器学习势 分子力学',
+  },
+  {
+    id: 'flow',
+    ch: 4,
+    name: '球面上的流匹配',
+    en: 'Geodesic flow',
+    formula: String.raw`\exp_p(tv)`,
+    goal: '让两个点沿不同路径靠近，对比直线插值与测地线插值。',
+    tags: '黎曼 指数映射 生成模型 速度场 球面 测地线 Riemannian flow matching',
+  },
+] as const
+export type Lab = (typeof labs)[number]
+export type LessonPrompt = { text: string; explanation?: string; link?: string }
+export type LabId = Lab['id']
+export const repoUrl = 'https://github.com/FelixJiashengFu/exterior-tensor-ai'
+export const two = (n: number) => String(n).padStart(2, '0')
+export const chapterLink = (n: number) => '#ch' + n
+export const labLink = (id: string) => '#lab/' + id

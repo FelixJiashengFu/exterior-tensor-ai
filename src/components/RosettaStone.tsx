@@ -1,214 +1,251 @@
-import React, { useState } from 'react';
-import { Code2, ChevronDown, ChevronUp } from 'lucide-react';
-import { MathTex } from './MathTex';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  Copy,
+  Download,
+  ListChecks,
+} from 'lucide-react'
+import { type LabId, labs, labLink, two } from '../course'
+import { saveFile, useCopy } from '../lib/site'
+import { ChapterNav } from './Lesson'
+import { MathTex } from './MathTex'
+import '../styles/code.css'
 
-interface RosettaEntry {
-  id: string;
-  category: 'bundle' | 'exterior' | 'ai';
-  concept: string;
-  symbol: string;
-  geometryIntuition: string;
-  discreteForm: string;
-  aiRole: string;
-  codeLang: string;
-  code: string;
+const files = import.meta.glob<string>('../examples/*.py', { query: '?raw', import: 'default', eager: true })
+const source = (id: LabId) => files['../examples/' + id + '.py'].trim()
+const tex = String.raw
+// Each snippet is also an independently executable Python file.
+const entries: Record<LabId, [string, string, string, string, string]> = {
+  bundle: [
+    '切空间与余切',
+    tex`P_x v=v-(x^\mathsf T v)x,\quad\|x\|=1`,
+    '从速度中减去法向分量，就得到切向量。余切向量对它做线性测量。',
+    '在球面网格的每个单位节点 x 上，将网络预测的三维速度投影到二维切空间。',
+    '投影结果为 [1, 2, 0]，与给定余切向量配对得到 0。',
+  ],
+  transport: [
+    '联络与平行移动',
+    tex`v_{i+1}=R(n_i\to n_{i+1})\,v_i`,
+    '单位球上沿短大圆弧移动向量，可用起终点法向之间的最小旋转表示。',
+    '相邻网格点的特征通常位于不同的局部标架。规范等变卷积需要先对齐，再按核的变换律聚合。',
+    '回到起点后，向量从 +x 转向 −z，绕 +y 转了 90°。',
+  ],
+  wedge: [
+    '楔积与行列式',
+    tex`(\alpha\wedge\beta)(v,u)=\det\!\left(\begin{bmatrix}\alpha\\\beta\end{bmatrix}[v\ u]\right)`,
+    '有向面积取决于边的顺序，两列交换会让行列式变号。',
+    '三角形的有向面积是两条边张成的平行四边形面积的一半。可逆生成模型的密度变换则使用雅可比行列式的绝对值。',
+    '正序为 5，逆序为 −5。',
+  ],
+  slater: [
+    'Slater 行列式',
+    tex`\Psi(x_1,x_2)=\frac{\det[\phi_i(x_j)]}{\sqrt{2}}`,
+    '列表示电子，行表示轨道。交换同自旋电子的位置时，两列互换。',
+    '把各轨道在电子位置的取值排成矩阵。FermiNet 采用行列式来保证所需的反对称性。',
+    '振幅约为 0.483892，交换后约为 −0.483892，密度保持在 0.234152 左右。',
+  ],
+  stokes: [
+    '有向边界',
+    tex`\langle B_2^\mathsf T\omega,c\rangle=\langle\omega,B_2c\rangle`,
+    '把两个面的环流相加，公共边的贡献抵消，只留下正方形的外边界。',
+    '关联矩阵 B₂ 的每列记录一个面的有向边界，转置把边信号聚合到面上，可构造单纯复形上的消息传递。',
+    '两个面的通量分别为 1、1，边界环流为 2。',
+  ],
+  symbolic: [
+    '外微分与守恒',
+    tex`v=(-\partial_y\psi,\partial_x\psi),\qquad\nabla\cdot v=0`,
+    '在标准定向的二维欧氏空间中，用星算子旋转梯度。两项混合偏导相减为零。',
+    '可以把可微网络当作流函数，使用自动微分得到速度。这样构造的速度满足局部无散约束，边界条件仍需另行处理。',
+    '示例位置的散度为 0，浮点误差应小于 10⁻¹⁰。',
+  ],
+  gradient: [
+    'Fisher 度量',
+    tex`Gv=\mathrm dL,\qquad\Delta\theta=-\eta v`,
+    '度量把切向量映射到余切向量，求解线性方程可反向获得下降所需的方向。',
+    '参数更新时按 Fisher 度量衡量步长。这里直接解一个 2 × 2 系统，大模型中可采用分块或 Kronecker 近似。',
+    '微分为 [1, −3]，求解后的自然梯度为 [1, −2]。',
+  ],
+  hodge: [
+    'Hodge 拉普拉斯',
+    tex`L_1=B_1^\mathsf T B_1+B_2B_2^\mathsf T`,
+    '标准内积下，边信号分解为梯度、余恰当分量和调和分量。',
+    '一个填充三角形没有孔洞。用两个正交投影重构边信号，再对边特征施加 Hodge 拉普拉斯。',
+    '调和分量的范数小于 10⁻⁵，L₁ω 为 [3, 6, 9]。',
+  ],
+  equivariance: [
+    '旋转表示与 e3nn',
+    tex`Q(v)=vv^\mathsf T-\tfrac13\|v\|^2I,\quad Q(Rv)=RQ(v)R^\mathsf T`,
+    '三维向量按 ℓ = 1 表示旋转。对称无迹二阶矩有五个自由度，对应 ℓ = 2。',
+    '将向量和二阶特征放在不同的表示通道。这里用 e3nn 检查 l = 1 的表示矩阵，再验证二阶张量的旋转律。',
+    '绕 z 轴转 90°，向量变为 [−2, 1, 3]，两项等变性断言都通过。',
+  ],
+  flow: [
+    '球面插值',
+    tex`x_t=\exp_{x_0}(t\log_{x_0}x_1)`,
+    '单位球上两个非对跖点间的短弧是一条最短测地线。',
+    '沿路径采样 101 个时刻，得到可用于流匹配条件路径的样本。这里仅构造轨迹，不训练网络。',
+    '球面路径的中点范数为 1，直线中点范数为 0.5。',
+  ],
 }
 
-const ENTRIES: RosettaEntry[] = [
-  {
-    id: 'tangent-bundle',
-    category: 'bundle',
-    concept: '切丛 (Tangent Bundle)',
-    symbol: 'TM = \\bigsqcup_{p \\in M} T_pM',
-    geometryIntuition: '在流形每一点贴上局部切空间（速度/方向箭头集合）粘合而成的 2n 维光滑流形。',
-    discreteForm: '网格顶点/面上的局部 2D 切平面标架',
-    aiRole: '流形流匹配（Riemannian Flow Matching）学习的时变速度场 v_t ∈ Γ(TM)；参数更新步 Δθ ∈ TΘ。',
-    codeLang: 'PyTorch (Riemannian Flow Matching)',
-    code: `# 在球面 S^2 上投影任意欧氏网络输出到切空间 T_x S^2\ndef project_tangent_sphere(x, v):\n    return v - (x * v).sum(dim=-1, keepdim=True) * x`,
-  },
-  {
-    id: 'cotangent-bundle',
-    category: 'bundle',
-    concept: '余切丛与 1-形式 (Cotangent Bundle)',
-    symbol: 'T^*M, \\; \\alpha \\in \\Omega^1(M)',
-    geometryIntuition: '衡量切向量的线性标尺（平行等高面层片）；无需度量即可求全微分 df。',
-    discreteForm: '边上定义的有向信号 / 1-上链 ω ∈ C¹（流量、电位差）',
-    aiRole: '反向传播得到的损失微分 dL ∈ T*Θ；自然梯度需用 Fisher 逆度量 g⁻¹ 升指标后才能更新参数。',
-    codeLang: 'PyTorch (Natural Gradient / K-FAC)',
-    code: `# 余切向量 grad_covec ∈ T*Θ 经度量逆矩阵升指标为切向量 Δθ ∈ TΘ\nfisher = compute_empirical_fisher(model, batch)\nnat_step = torch.linalg.solve(fisher + damping * I, grad_covec)\ntheta -= lr * nat_step`,
-  },
-  {
-    id: 'tensor-section',
-    category: 'bundle',
-    concept: '(r,s)-张量丛截面 (Section)',
-    symbol: 's \\in \\Gamma\\!\\left(T^{(r,s)}M\\right)',
-    geometryIntuition: '在流形每个底点 p 平滑挑选出一个 (r,s) 型张量；换坐标时按 J^r ⊗ (J⁻ᵀ)^s 协同变换。',
-    discreteForm: '每个节点或面上的不可约表示通道特征',
-    aiRole: '几何深度学习的核心对象：SE(3) 等变 GNN (e3nn / Equiformer / AlphaFold) 中的 ℓ=0,1,2 节点特征场。',
-    codeLang: 'e3nn (PyTorch Equivariant Tensor Bundle)',
-    code: `from e3nn import o3\n# 定义混合阶张量丛纤维：16个标量(ℓ=0) + 8个向量(ℓ=1) + 4个二阶无迹张量(ℓ=2)\nirreps_in  = o3.Irreps("16x0e + 8x1o + 4x2e")\nirreps_out = o3.Irreps("16x0e + 8x1o")\ntp = o3.FullyConnectedTensorProduct(irreps_in, o3.Irreps("1o"), irreps_out)`,
-  },
-  {
-    id: 'wedge',
-    category: 'exterior',
-    concept: '楔积与外幂丛 (Wedge Product)',
-    symbol: '\\alpha \\wedge \\beta \\in \\Lambda^k T^*M',
-    geometryIntuition: '把 k 个 1-形式编织成有向 k 维蜂巢/体积元；交换相邻项反号，重复项归零。',
-    discreteForm: '高阶单形（三角形、四面体）上的有向面积与体积权重',
-    aiRole: 'Normalizing Flows 坐标变换的雅可比行列式体积元；反对称双线性注意力与 Fermionic 神经网络（FermiNet）波函数。',
-    codeLang: 'PyTorch (FermiNet / Determinant Volume Form)',
-    code: `# 费米子量子化学 AI：用 Slater 行列式（n-形式楔积）严格满足反对称性\n# psi(r_1, ..., r_n) = det[ phi_i(r_j) ] = (phi_1 ∧ ... ∧ phi_n)(r_1..r_n)\nsign, logabsdet = torch.linalg.slogdet(orbital_matrix)`,
-  },
-  {
-    id: 'exterior-d',
-    category: 'exterior',
-    concept: '外微分与幂零性 (Exterior Derivative)',
-    symbol: '\\dd:\\Omega^k \\to \\Omega^{k+1},\\; \\dd^2 = 0',
-    geometryIntuition: '无需度量的普适微分算子，三维下依次化身为 grad、curl、div；d²=0 对偶于「边界的边界为空」。',
-    discreteForm: '关联矩阵转置 d₀ = B₁ᵀ（点→边差分）, d₁ = B₂ᵀ（边→面环流）',
-    aiRole: '结构保持 PINN 与神经守恒律：学势场 A_θ 并输出 F = dA_θ，以架构硬约束保证无散/无旋守恒律 0 误差！',
-    codeLang: 'PyTorch (Hard Divergence-Free Neural Field via d²=0)',
-    code: `# 2D 不可压缩流体 AI：预测标量流函数 ψ_θ (0-形式)，取 ★dψ_θ 自动保证 ∇·v ≡ 0\npsi = mlp(xy).sum()\ngrad_psi = torch.autograd.grad(psi, xy, create_graph=True)[0]\nv_div_free = torch.stack([grad_psi[:, 1], -grad_psi[:, 0]], dim=-1)  # ★dψ`,
-  },
-  {
-    id: 'hodge-laplacian',
-    category: 'ai',
-    concept: 'Hodge 星算子与拉普拉斯',
-    symbol: '\\Delta_k = \\dd\\delta + \\delta\\dd,\\; L_1 = B_1^\\top B_1 + B_2 B_2^\\top',
-    geometryIntuition: '结合度量把 k-形式对偶到 (n-k)-形式，并把任意流正交分解为梯度 + 旋度 + 绕洞调和三部分。',
-    discreteForm: '单纯形复形上的高阶 Hodge 拉普拉斯矩阵 L_k',
-    aiRole: '拓扑深度学习（Simplicial Attention / HodgeNet）：在边与面上做消息传递，识别图的环路、交通瓶颈与分子芳香环。',
-    codeLang: 'PyTorch (Simplicial / Hodge Layer)',
-    code: `# 1-上链边特征 X_1 上的 Hodge 拉普拉斯消息传递\nL1_down = B1.T @ B1   # 通过共享顶点传递（梯度耦合）\nL1_up   = B2 @ B2.T   # 通过共享三角形面传递（旋度耦合）\nX1_next = F.gelu(X1 @ W0 + L1_down @ X1 @ W1 + L1_up @ X1 @ W2)`,
-  },
-  {
-    id: 'connection',
-    category: 'ai',
-    concept: '联络与平行移动 (Connection & Transport)',
-    symbol: '\\nabla_X Y,\\; g_{p\\leftarrow q} \\in SO(d)',
-    geometryIntuition: '定义弯曲空间中相邻切空间的向量比较规则；绕闭环平移的转角揭露黎曼曲率。',
-    discreteForm: '相邻网格面局部标架之间的 2D 旋转角矩阵 R(θ_pq)',
-    aiRole: 'Gauge Equivariant CNN（球面/3D 网格卷积）的核心算子，保证特征跨曲面传输不受局部标架选取影响。',
-    codeLang: 'PyTorch (Gauge Equivariant Mesh Conv)',
-    code: `# 将邻居切特征 f_q 经平行移动旋转矩阵 R_pq 对齐到 p 点切空间后再卷积\nf_aligned = torch.einsum("eij,ej->ei", R_parallel_transport, f_src)\nmsg = kernel_weight(rel_log_map) @ f_aligned`,
-  },
-];
-
-export const RosettaStone: React.FC = () => {
-  const [filter, setFilter] = useState<'all' | 'bundle' | 'exterior' | 'ai'>('all');
-  const [openCodeId, setOpenCodeId] = useState<string | null>('exterior-d');
-
-  const rows = filter === 'all' ? ENTRIES : ENTRIES.filter((e) => e.category === filter);
-
+function PythonCode({ code }: { code: string }) {
+  const tokens = code.split(
+    /(#[^\n]*|"[^"\n]*"|\b(?:from|import|assert|def|return|for|in|True|False|print)\b|\b\d+(?:\.\d*)?(?:e-?\d+)?\b)/g,
+  )
   return (
-    <div className="rosetta-wrap">
-      <div className="rosetta-toolbar">
-        <div>
-          <strong style={{ fontSize: '0.96rem' }}>几何–离散–AI 全景罗塞塔石碑</strong>
-          <div style={{ fontSize: '0.79rem', color: 'var(--ink-muted)' }}>
-            点击任意行右侧「代码映射」展开对应的最小 PyTorch / e3nn / DEC 实现片段
-          </div>
-        </div>
-        <div className="seg-group" style={{ maxWidth: '390px' }}>
-          {(
-            [
-              ['all', '全部概念'],
-              ['bundle', '张量丛'],
-              ['exterior', '外微分'],
-              ['ai', 'AI 架构'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setFilter(id)}
-              style={{
-                padding: '0.38rem 0.72rem',
-                borderRadius: '8px',
-                border: '1px solid var(--border-strong)',
-                background: filter === id ? 'var(--ink-primary)' : '#fff',
-                color: filter === id ? '#fff' : 'var(--ink-secondary)',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+    <pre tabIndex={0} aria-label="Python 示例代码">
+      <code>
+        {tokens.map((token, i) =>
+          i % 2 ? (
+            <span
+              key={i}
+              className={
+                token[0] === '#'
+                  ? 'comment'
+                  : token[0] === '"'
+                    ? 'string'
+                    : /^\d/.test(token)
+                      ? 'number'
+                      : 'keyword'
+              }
             >
-              {label}
-            </button>
-          ))}
+              {token}
+            </span>
+          ) : (
+            token
+          ),
+        )}
+      </code>
+    </pre>
+  )
+}
+
+export function RosettaStone() {
+  const selected = new URLSearchParams(location.hash.split('?')[1]).get('topic')
+  const item = labs.find((l) => l.id === selected) ?? labs[0]
+  const [name, formula, meaning, implementation, expected] = entries[item.id]
+  const code = source(item.id)
+  const { status, copy } = useCopy(code)
+  function save(all = false) {
+    const text = all ? labs.map((l) => '# %% ' + l.name + '\n' + source(l.id)).join('\n\n') : code
+    saveFile(
+      (all ? 'geometry-atlas' : item.id) + '.py',
+      new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' }),
+    )
+  }
+  const topic = (id: string) => '#ch5?topic=' + id
+  return (
+    <article className="wrap inner-page code-page">
+      <div className="crumb">
+        <a href="#home">首页</a>
+        <ChevronRight />
+        <a href="#chapters">课程章节</a>
+        <ChevronRight />第 5 章
+      </div>
+      <ChapterNav n={5} />
+      <div className="page-title">
+        <div>
+          <h1>公式与代码</h1>
+          <p>每个实验对应一个可单独运行的 Python 示例，附结果与断言。</p>
+        </div>
+        <button className="btn small" onClick={() => save(true)}>
+          <Download size={16} />
+          下载全部示例 .py
+        </button>
+      </div>
+      <div className="code-layout">
+        <aside>
+          <div className="topics" role="navigation" aria-label="代码主题">
+            {labs.map((lab, i) => (
+              <a key={lab.id} href={topic(lab.id)} aria-current={lab.id === item.id ? 'page' : undefined}>
+                <small>{two(i + 1)}</small>
+                {entries[lab.id][0]}
+              </a>
+            ))}
+          </div>
+          <select
+            className="compact-topics"
+            value={item.id}
+            aria-label="选择代码主题"
+            onChange={(e) => (location.hash = topic(e.target.value))}
+          >
+            {labs.map((lab, i) => (
+              <option key={lab.id} value={lab.id}>
+                {two(i + 1)}　{entries[lab.id][0]}
+              </option>
+            ))}
+          </select>
+          <p className="small-note">
+            示例使用 PyTorch，第 09 例还需{' '}
+            <a href="https://e3nn.org/" target="_blank" rel="noreferrer">
+              e3nn
+            </a>
+            。本地验证版本为 PyTorch 2.13.0 和 e3nn 0.6.0。
+          </p>
+        </aside>
+        <div className="snippet">
+          <div className="section-title">
+            <h2>{name}</h2>
+            <a className="text-link" href={labLink(item.id)}>
+              打开实验
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
+          <MathTex math={formula} display />
+          <p>
+            <b>几何直觉</b>
+            {meaning}
+          </p>
+          <p>
+            <b>离散与 AI</b>
+            {implementation}
+          </p>
+          <div className="code-box">
+            <div>
+              <span>{item.id}.py</span>
+              <button onClick={copy}>
+                {status === 'done' ? (
+                  <>
+                    <Check />
+                    已复制
+                  </>
+                ) : (
+                  <>
+                    <Copy />
+                    复制代码
+                  </>
+                )}
+              </button>
+              <button onClick={() => save()} aria-label="下载当前代码" title="下载当前代码">
+                <Download />
+              </button>
+            </div>
+            <PythonCode code={code} />
+          </div>
+          {status === 'failed' && <p role="status">剪贴板不可用，请选中代码手动复制，或直接下载脚本。</p>}
+          <p>
+            <b>验证结果</b>
+            {expected}
+          </p>
         </div>
       </div>
-
-      <div className="rosetta-table-scroll">
-        <table className="rosetta-table">
-          <thead>
-            <tr>
-              <th style={{ minWidth: 165 }}>几何概念 &amp; 符号</th>
-              <th style={{ minWidth: 210 }}>几何直觉</th>
-              <th style={{ minWidth: 185 }}>离散网格 (DEC)</th>
-              <th style={{ minWidth: 245 }}>现代 AI / 深度学习映射</th>
-              <th style={{ minWidth: 105 }}>代码</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => {
-              const isOpen = openCodeId === r.id;
-              return (
-                <React.Fragment key={r.id}>
-                  <tr>
-                    <td>
-                      <div style={{ fontWeight: 700, marginBottom: '0.25rem' }}>{r.concept}</div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--sem-ai)' }}>
-                        <MathTex math={r.symbol} />
-                      </div>
-                    </td>
-                    <td style={{ color: 'var(--ink-secondary)' }}>{r.geometryIntuition}</td>
-                    <td style={{ color: 'var(--ink-secondary)', fontSize: '0.84rem' }}>{r.discreteForm}</td>
-                    <td style={{ color: 'var(--ink-primary)', fontWeight: 500 }}>{r.aiRole}</td>
-                    <td>
-                      <button
-                        type="button"
-                        onClick={() => setOpenCodeId(isOpen ? null : r.id)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '0.3rem',
-                          padding: '0.35rem 0.66rem',
-                          borderRadius: '8px',
-                          border: '1px solid rgba(124, 58, 237, 0.28)',
-                          background: isOpen ? 'rgba(124, 58, 237, 0.12)' : '#fff',
-                          color: '#5b21b6',
-                          fontSize: '0.76rem',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                          whiteSpace: 'nowrap',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Code2 size={13} />
-                        {isOpen ? '收起' : '代码'}
-                        {isOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                      </button>
-                    </td>
-                  </tr>
-                  {isOpen && (
-                    <tr>
-                      <td colSpan={5} style={{ background: '#f8fafc', paddingTop: '0.45rem', paddingBottom: '1rem' }}>
-                        <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
-                          {r.codeLang}
-                        </div>
-                        <pre className="code-snippet-box">
-                          <code>{r.code}</code>
-                        </pre>
-                      </td>
-                    </tr>
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </tbody>
-        </table>
+      <div className="end-links">
+        <a className="text-link" href="#ch4">
+          <ArrowLeft size={16} />
+          上一章
+        </a>
+        <a className="btn primary" href="#quiz/5">
+          本章自测
+          <ListChecks size={17} />
+        </a>
+        <a className="text-link" href="#labs">
+          实验目录
+          <ArrowRight size={16} />
+        </a>
       </div>
-    </div>
-  );
-};
+    </article>
+  )
+}

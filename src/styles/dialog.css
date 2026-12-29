@@ -1,0 +1,86 @@
+dialog {
+  background: white;
+  color: var(--ink);
+  padding: 0;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 90px #08142e30;
+  border-radius: 18px;
+}
+dialog::backdrop {
+  background: rgba(14, 25, 47, 0.36);
+  backdrop-filter: blur(3px);
+}
+.find {
+  width: min(580px, 92vw);
+  margin-top: 12vh;
+  max-height: 78dvh;
+}
+.find-input,
+.key-tips,
+#results a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.find-input {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 16px 14px 22px;
+  color: var(--muted);
+}
+.find-input input {
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  border: none;
+  background: white;
+  font-size: 17px;
+  color: var(--ink);
+}
+#results {
+  padding: 8px;
+  max-height: calc(74dvh - 120px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#results a {
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--text);
+  border-radius: 10px;
+}
+#results a[aria-selected='true'] {
+  color: var(--blue);
+  background: var(--soft);
+}
+#results a:hover {
+  color: var(--blue);
+  background: #f0f4fa;
+}
+#results small {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 400;
+}
+.key-tips {
+  justify-content: space-between;
+  padding: 12px 22px;
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 500px) {
+  .find-input {
+    padding: 10px 12px 10px 16px;
+  }
+  .key-tips span + span,
+  #results a svg:last-child {
+    display: none;
+  }
+  #results a {
+    padding: 11px 9px;
+    gap: 9px;
+    font-size: 14px;
+  }
+}

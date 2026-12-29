@@ -1,53 +1,83 @@
-# 外微分 × 张量丛 × 现代 AI
-### Exterior Calculus & Tensor Bundles for Modern AI
+# 几何图谱 · 外微分与张量丛
 
-一个将**微分几何（纤维丛、张量丛、微分形式、楔积、外微分 $\mathrm{d}$、广义斯托克斯定理与 Hodge 分解）**与**现代 AI / 几何深度学习**深度打通的交互式可视化讲解网站。
+**[打开交互课程](https://felixjiashengfu.github.io/exterior-tensor-ai/)　·　[十个实验](https://felixjiashengfu.github.io/exterior-tensor-ai/#labs)　·　[公式与代码](https://felixjiashengfu.github.io/exterior-tensor-ai/#ch5)　·　[随堂自测](https://felixjiashengfu.github.io/exterior-tensor-ai/#quiz)**
 
-An interactive, visual textbook and live laboratory connecting **Exterior Calculus & Tensor Bundles** directly to **Modern AI** — including Natural Gradients, $SE(3)$-Equivariant Networks (e3nn / AlphaFold), Gauge Equivariant CNNs, Discrete Exterior Calculus (DEC) / Simplicial GNNs, Conservation-Law PINNs, and Riemannian Flow Matching.
+一支切向量绕球面走一圈，回到起点时为什么转了 90°？两个电子只交换位置，为什么波函数会变号？从这些可以动手验证的问题出发，五章课程把微分几何、量子化学中的反对称性和现代 AI 联系起来。
 
----
+[![几何图谱首页，右侧为可旋转的环面、切平面与曲线，下方是五章学习路径](docs/overview.png)](https://felixjiashengfu.github.io/exterior-tensor-ai/)
 
-## 核心特性 · Highlights
+## 从一次实验开始
 
-1. **首页 3D 纤维丛实时可视化**
-   - 可拖拽旋转的 3D 环面 $T^2$，动态展示切平面 $T_pM$、逆变切向量 $v \in T_pM$、协变 1-形式层片堆栈 $\alpha \in T_p^*M$ 与有向 2-形式格胞，全站贯穿统一数学语义色标。
-2. **Lab 01 — 3D 张量丛与平行移动和乐探索器**
-   - 支持切换球面 $S^2$、环面 $T^2$、双曲马鞍面与弯曲统计流形，实时计算高斯曲率 $K$、诱导度量 $(g_{11}, g_{12}, g_{22})$ 与对偶配对 $\alpha(v)$。
-   - **平行移动与和乐（Holonomy）模式**：直观演示球面测地三角形闭环传输导致的和乐转角 $\Delta\theta = \iint_D K\,\mathrm{d}A = 90^\circ$，阐明 Gauge Equivariant CNN 引入平行移动的几何必然性。
-3. **Lab 02 — 楔积 $\wedge$ 与微分形式几何工坊**
-   - 直接拖拽 1-形式层片 $\alpha, \beta$ 与切向量 $u, v$，实时观察反对称性 $\alpha\wedge\beta = -\beta\wedge\alpha$、共线归零 $\alpha\wedge\alpha = 0$ 与有向面积格胞计数 $(\alpha\wedge\beta)(v,u)$。
-4. **Lab 03 & 04 — 广义斯托克斯定理与实时符号外微分计算内核**
-   - 网格内部共享边正负抵消可视化与**带洞上同调场（$H^1_{\mathrm{dR}} \neq 0$）**演示。
-   - 纯 TypeScript 实现的符号外微分计算引擎（支持 $0/1/2$-形式、多项式及 `sin/cos/exp`），实时分步推导 $\mathrm{d}\omega$、验证 $\mathrm{d}^2 = 0$、给出 Hodge 对偶 $\star\omega$ 与经典 `grad/curl/div` 翻译。
-5. **Lab 05 — 现代 AI 几何三合一实验室**
-   - **自然梯度 vs 朴素 SGD（$T^*\Theta \to T\Theta$）**：可视化 Fisher 度量逆矩阵 $g^{-1}$ 如何修正余切向量与切向量的“几何类型错误”。
-   - **离散外微积分（DEC）Hodge 分解与守恒 PINN**：浏览器内实时运行共轭梯度求解单纯复形上的正交分解 $\omega = \mathrm{d}_0\phi + \mathrm{d}_1^*\psi + h$，开关拓扑孔洞观察调和分量变化并验证 $\|\mathrm{d}_0^*(\mathrm{d}_1^*\psi)\| = 0$ 硬守恒。
-   - **$SE(3)$ 等变张量场网络 vs 朴素 MLP**：3D 分子全局旋转左右对比 $\ell=0/1/2$ 不可约张量丛特征的严格等变性与朴素坐标 MLP 的漂移失真。
-6. **全景罗塞塔代码对照表 & 双引擎 AI 几何导师**
-   - 打通连续几何 ↔ 离散网格 ↔ 最小 PyTorch / `e3nn` 代码实现。
-   - 内置零配置符号+教学问答引擎（支持聊天框直接计算 `d(x^2*y dx + y*z dy + x*z dz)` 与随堂诊断思考题），并支持在浏览器本地可选直连 **Google Gemini API / OpenAI 兼容 API（BYOK，Key 仅存于 `localStorage`）**。
+| 章节 | 打开实验 | 可以验证什么 |
+| --- | --- | --- |
+| [01 · 纤维丛与张量丛](https://felixjiashengfu.github.io/exterior-tensor-ai/#ch1) | [切空间与余切配对](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/bundle) | 沿等值线运动时，非零切向量的余切读数可以是零。 |
+| | [平行移动与和乐](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/transport) | 比较闭路转角与曲率积分，换到环面内圈观察符号变化。 |
+| [02 · 微分形式与楔积](https://felixjiashengfu.github.io/exterior-tensor-ai/#ch2) | [楔积与有向面积](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/wedge) | 交换一组向量，读数从 5 变成 −5。让两支向量重合，读数变为 0。 |
+| | [双电子波函数](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/slater) | 在一维谐振子的双电子构型空间里观察 Slater 行列式和概率密度。 |
+| [03 · 外微分与斯托克斯](https://felixjiashengfu.github.io/exterior-tensor-ai/#ch3) | [斯托克斯定理](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/stokes?field=hole&n=5&cancel=100) | 带孔区域的内外环流分别为 −2π 和 +2π。 |
+| | [符号外微分计算器](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/symbolic) | 输入 0 到 3 阶形式，查看外微分、Hodge 对偶、二次外微分和分步推导。 |
+| [04 · 几何与现代 AI](https://felixjiashengfu.github.io/exterior-tensor-ai/#ch4) | [自然梯度下降](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/gradient) | 在同一起点、步长和迭代次数下，对照欧氏梯度与自然梯度。 |
+| | [离散 Hodge 分解](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/hodge?layer=harmonic) | 改变网格密度，填上孔洞，比较三部分能量和调和残差。 |
+| | [分子的 SE(3) 等变性](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/equivariance) | 检查刚体变换前后的能量、力、无迹二阶张量。 |
+| | [球面上的流匹配](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/flow) | 夹角 120° 时，直线中点的范数为 0.5，短弧中点的范数为 1。 |
+| [05 · 公式与代码](https://felixjiashengfu.github.io/exterior-tensor-ai/#ch5) | [十个 Python 示例](src/examples/) | 每个实验都有相应的公式、离散或 AI 应用、可运行脚本和数值断言。 |
 
----
+[![旋转水分子形状的三点构型，用两个固定权重教学网络对照能量、力与张量误差](docs/rotation.png)](https://felixjiashengfu.github.io/exterior-tensor-ai/#lab/equivariance)
 
-## 本地运行 · Quick Start
+## 使用方式
+
+- **课堂与自学**　用鼠标或触控拖动曲面。画布获得焦点后可以用方向键旋转，Home 键复位。按 Ctrl / ⌘ + K 搜索中英文术语，按 Esc 关闭浮层。
+- **记录与复算**　复制实验链接可保留参数，三维实验还保留视角。九个数值实验可以下载 PNG 和 CSV。符号计算器提供 LaTeX。链接中包含用于复现实验的输入，分享前请检查内容。
+- **练习**　每章有 3 道题，答完可查看解析并重试。进度和最近学习的章节只保存在本机浏览器里。浏览器禁用存储时，仍可在本次打开的页面内答题。
+- **离线阅读**　在[单文件版](https://felixjiashengfu.github.io/exterior-tensor-ai/geometry-atlas.html)中选择另存为，或点击在线版页脚的「离线版」。保存后可直接用浏览器打开，课程、图形、公式、练习和本地讲解均可离线使用。外部阅读、在线模型和分享给他人的公开网址需要联网。
+
+## 导师与计算范围
+
+默认本地模式使用课程主题、实验读数和符号规则，无需密钥。可以直接输入 `d(-y dx + x dy)` 或 `d(sin(x*y) dx + x^2 dy)`。计算器采用欧氏三维空间的标准度量与定向，支持四则运算、整数幂（−8 到 8）、`sin`、`cos` 和 `exp`。原表达式的分母必须非零。系数使用双精度数值，化简规则有范围限制，未完全消项时会保留表达式。
+
+若选择外部语言模型，支持 [Gemini](https://ai.google.dev/gemini-api/docs/quickstart) 和 [OpenAI Chat Completions 兼容接口](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)。在线模式需要用户提供自己的模型 ID 和密钥。点击发送后，浏览器才向配置的服务直连，可能产生费用。连接取决于网络、跨域策略和服务商权限。
+
+密钥仅存于当前页面内存，刷新或断开连接会清除。仅使用可信服务和受限密钥，避免在共享设备中输入长期凭据。旧版留在相同站点下的本地密钥可以在导师设置中手动清除。站点不附带共享密钥或模型代理。
+
+## 模型说明
+
+| 模块 | 数值方法与边界 |
+| --- | --- |
+| 曲面与平行移动 | 将相邻单位法向作最小旋转，沿 720 段闭路传输。球面三角形用解析面积对照，其他曲面单独对参数域作数值积分。比较角度时按 360° 取模。 |
+| 斯托克斯与 Hodge | 面积与边界分别作 Gauss–Legendre 数值积分。网格使用标准离散内积、关联矩阵与共轭梯度投影。挖孔时移去孤立顶点。 |
+| 自然梯度 | 使用固定协方差的高斯均值模型，Fisher 度量恰好等于损失 Hessian。这一条件不能推广到任意网络。 |
+| 分子与波函数 | 双电子实验使用解析轨道。等变性实验比较两个固定权重的小型网络，力从能量解析求导，结果仅用于检验变换律，不能作为真实分子能量或受力预测。 |
+| 流匹配 | 仅展示单位球上的一对端点和条件速度，不包含生成模型训练。 |
+
+## 本地开发
+
+使用 Node.js 24 和 npm。无需应用服务器、数据库或 API 密钥。
 
 ```bash
-npm install
+npm ci
+npm test
 npm run dev
 ```
-
-生产构建 / Production build：
 
 ```bash
 npm run build
 npm run preview
 ```
 
----
+生产构建将分路由的站点与单文件 `dist/geometry-atlas.html` 一起输出。静态网页使用相对资源路径和哈希路由。GitHub Actions 对主分支和拉取请求执行测试、类型检查与构建，只有主分支的通过版本会发布到 GitHub Pages。
 
-## 技术栈 · Tech Stack
+脚本可单独运行。已在 PyTorch 2.13.0 与 e3nn 0.6.0 环境下用 CPU 验证，等变性示例额外使用 e3nn。
 
-- **Frontend**: React 19 + TypeScript + Vite 6
-- **Math Typesetting**: KaTeX (`katex`)
-- **Graphics & Numerical Solvers**: Custom high-DPI Canvas 3D/2D projection engine, symbolic exterior calculus AST differentiator, and in-browser Conjugate Gradient Discrete Hodge solver (`src/lib/math3d.ts`, `src/lib/symbolicExterior.ts`)
-- **Icons**: `lucide-react`
+```bash
+python -m pip install torch e3nn
+python src/examples/slater.py
+python src/examples/equivariance.py
+```
+
+## Geometry Atlas
+
+[Open the guide](https://felixjiashengfu.github.io/exterior-tensor-ai/) · [Browse experiments](https://felixjiashengfu.github.io/exterior-tensor-ai/#labs) · [Downloadable Python examples](src/examples/)
+
+A Chinese-language guide to exterior calculus, tensor bundles and geometric learning. Five illustrated chapters connect ten interactive experiments to fifteen questions and ten runnable examples. Rotate a surface, trace a transported vector, inspect two-electron exchange, or compare the symmetry errors of two small networks. Each numerical experiment exports its data as CSV and its diagram as PNG. The symbolic calculator exports LaTeX.
+
+The [single-file edition](https://felixjiashengfu.github.io/exterior-tensor-ai/geometry-atlas.html) embeds the course, fonts and computation code. The local tutor provides rule-based explanations and symbolic calculations. External models are optional and require a user-supplied key. The molecule and flow examples illustrate mathematical properties only.
