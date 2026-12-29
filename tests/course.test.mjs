@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { analyzeForm, FORM_PRESETS, parseExpr, diffExpr, exprToLatex } from '../src/lib/symbolicExterior.ts'
 import { localAnswer, readForm, serviceURL, initialConfig } from '../src/lib/tutor.ts'
-import { chapters, labs, labLink } from '../src/course.ts'
+import { chapters, labs, labLink, isChapter } from '../src/course.ts'
 import { questions, scoresFrom, itemKey, validAnswers } from '../src/questions.ts'
 import { lessons } from '../src/lessons.ts'
 import katex from 'katex'
@@ -15,7 +15,7 @@ const render = (math) =>
 test('Each chapter, experiment, example and question has a valid destination', () => {
   assert.equal(questions.length, chapters.length)
   assert.equal(new Set(labs.map((l) => l.id)).size, labs.length)
-  const linked = lessons.flatMap((item) => item.parts.map((x) => x.lab).filter(Boolean))
+  const linked = lessons.flatMap((item) => item?.parts.map((x) => x.lab).filter(Boolean) ?? [])
   assert.deepEqual(
     linked,
     labs.map((l) => l.id),
@@ -25,7 +25,10 @@ test('Each chapter, experiment, example and question has a valid destination', (
     assert.equal(localAnswer('我在做「' + lab.name + '」实验。').link, labLink(lab.id))
     render(lab.formula)
   }
-  for (const lesson of lessons) {
+  for (const [n, lesson] of lessons.entries()) {
+    if (n === 5) continue
+    assert.ok(lesson)
+    for (const { lab } of lesson.parts) if (lab) assert.equal(labs.find((l) => l.id === lab)?.ch, n)
     for (const p of lesson.parts) {
       for (const text of [p.body, p.example ?? ''])
         for (const match of text.matchAll(/\$([^$]+)\$/g)) render(match[1])
@@ -40,16 +43,61 @@ test('Quiz completion is per unique correct answer, not attempts, and corrupted 
     assert.equal(items.length, 3)
     items.forEach((item, i) => {
       assert.ok(item.choices[item.answer])
-      answers[itemKey(ch + 1, i)] = item.answer
+      answers[itemKey(ch, i)] = item.answer
     })
   }
   assert.ok(validAnswers(answers))
-  assert.deepEqual(scoresFrom(answers), [3, 3, 3, 3, 3])
+  assert.deepEqual(
+    scoresFrom(answers),
+    chapters.map(() => 3),
+  )
   answers['4-2'] = (answers['4-2'] + 1) % 3
   delete answers['3-1']
-  assert.deepEqual(scoresFrom(answers), [3, 3, 2, 2, 3])
-  for (const bad of [null, [], { a: 1 }, { '1-2': 8 }, { '6-0': 0 }, 'test'])
+  assert.deepEqual(scoresFrom(answers), [3, 3, 3, 2, 2, 3, 3, 3])
+  for (const bad of [
+    null,
+    [],
+    { a: 1 },
+    { '1-2': 8 },
+    { '8-0': 0 },
+    { '01-0': 1 },
+    { '0-3': 1 },
+    { '7-0': null },
+    'test',
+  ])
     assert.equal(validAnswers(bad), false)
+})
+
+test('Chapters 0 and 6–7 extend the original routes and stored quiz keys', () => {
+  assert.ok(validAnswers({ '1-0': 1, '3-2': 1, '5-1': 0 }))
+  assert.deepEqual(scoresFrom({ '1-0': 1, '3-2': 1, '5-1': 0 }), [0, 1, 0, 1, 0, 1, 0, 0])
+  assert.ok(isChapter(0) && isChapter(7))
+  for (const value of [null, '0', -1, 3.1, 8]) assert.equal(isChapter(value), false)
+  for (const [i, ch] of chapters.entries()) {
+    if (i === 5) continue
+    const reply = localAnswer(ch.question)
+    assert.ok(
+      reply.text &&
+        (reply.link === '#ch' + i || labs.some((l) => l.ch === i && labLink(l.id) === reply.link)),
+    )
+  }
+  for (const query of ['推前', '角亏', '雅可比场', '雅可比矩阵', '法曲率']) {
+    const { text } = localAnswer(query)
+    assert.doesNotMatch(text, /[\x00-\x09\x0b-\x1f]/)
+    for (const m of text.matchAll(/\$+([^$]+)\$+/g)) render(m[1])
+  }
+  assert.equal(localAnswer('雅可比场').link, '#lab/jacobi')
+  assert.equal(localAnswer('雅可比矩阵').link, '#lab/polar')
+  for (const {
+    review: [title, href],
+  } of questions.flat()) {
+    assert.ok(title)
+    const [path, query] = href.split('?')
+    const params = new URLSearchParams(query)
+    if (path.startsWith('#lab/')) assert.ok(labs.some((l) => labLink(l.id) === path))
+    else if (path === '#ch5') assert.ok(labs.some((l) => l.id === params.get('topic')))
+    else assert.ok(lessons[Number(path.slice(3))]?.parts[Number(params.get('part')) - 1])
+  }
 })
 
 test('All symbolic presets verify nilpotence and produce valid KaTeX', () => {

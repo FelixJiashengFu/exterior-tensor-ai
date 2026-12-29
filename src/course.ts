@@ -1,4 +1,13 @@
+// Chapter numbers double as array indices, hash routes and persistent quiz keys.
+// Starting with 0 keeps the original chapters 1–5 and their progress intact.
 export const chapters = [
+  {
+    name: '坐标与线性化',
+    en: 'Charts & derivatives',
+    desc: '用雅可比矩阵放大局部变化',
+    question: '转过同样的角度，为什么越靠外走得越远？',
+    tags: '前置 预备 线性代数 向量 基底 链式法则 方向导数 微积分 极坐标 坐标图 流形 推前 拉回 Jacobian pushforward pullback',
+  },
   {
     name: '纤维丛与张量丛',
     en: 'Tensor bundles',
@@ -34,8 +43,34 @@ export const chapters = [
     question: '从一个公式出发，怎样写出可检验的代码？',
     tags: '罗塞塔 对照 速查 PyTorch Python e3nn',
   },
+  {
+    name: '曲面的度量与曲率',
+    en: 'Metric & curvature',
+    desc: '从弧长、法截线到测地线',
+    question: '一张纸卷成圆柱，纸上的距离和曲率怎么变？',
+    tags: '第一基本形式 第二基本形式 法向 主曲率 高斯曲率 平均曲率 Euler 黎曼度量 Christoffel 克里斯托费尔符号 联络 协变导数 测地线',
+  },
+  {
+    name: '从局部到整体',
+    en: 'Global geometry',
+    desc: '追踪测地线，数清曲面上的洞',
+    question: '从北极分头出发，为什么沿经线走又会相遇？',
+    tags: 'Jacobi 雅可比场 共轭点 测地偏离 高斯博内 高斯–博内 离散几何 欧拉示性数 角亏 拓扑 Gauss Bonnet',
+  },
 ]
+export const isChapter = (n: unknown): n is number =>
+  typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < chapters.length
+
 export const labs = [
+  {
+    id: 'polar',
+    ch: 0,
+    name: '极坐标与雅可比',
+    en: 'Polar coordinates',
+    formula: String.raw`\det DF=r`,
+    goal: '把参数小格映到平面上，缩小步长，看切向量怎样逼近真实位移。',
+    tags: '极坐标 坐标变换 线性近似 雅可比矩阵 Jacobian 切向量 推前 度量 面积元 链式法则',
+  },
   {
     id: 'bundle',
     ch: 1,
@@ -125,6 +160,33 @@ export const labs = [
     formula: String.raw`\exp_p(tv)`,
     goal: '让两个点沿不同路径靠近，对比直线插值与测地线插值。',
     tags: '黎曼 指数映射 生成模型 速度场 球面 测地线 Riemannian flow matching',
+  },
+  {
+    id: 'curvature',
+    ch: 6,
+    name: '主曲率与法截线',
+    en: 'Normal curvature',
+    formula: String.raw`K=k_1 k_2`,
+    goal: '旋转法截面，在马鞍面上寻找法曲率恰好为零的方向。',
+    tags: '高斯曲率 平均曲率 Euler 主方向 渐近方向 法曲率 基本形式 鞍点 Gaussian mean curvature',
+  },
+  {
+    id: 'jacobi',
+    ch: 7,
+    name: '测地线偏离与雅可比场',
+    en: 'Jacobi fields',
+    formula: String.raw`j''+Kj=0`,
+    goal: '让两条测地线从同一点出发，观察正、零、负曲率下的横向偏离。',
+    tags: '测地偏离 geodesic deviation Jacobi 黎曼 共轭点 双曲平面 指数映射 常曲率',
+  },
+  {
+    id: 'gauss',
+    ch: 7,
+    name: '角亏与高斯–博内定理',
+    en: 'Gauss–Bonnet',
+    formula: String.raw`\sum_v\delta_v=2\pi\chi`,
+    goal: '逐点检查三角网格的角亏，比较球面与环面的总曲率。',
+    tags: '高斯博内 Gauss Bonnet 欧拉示性数 拓扑 亏格 Euler characteristic 环面 总曲率 三角剖分',
   },
 ] as const
 export type Lab = (typeof labs)[number]

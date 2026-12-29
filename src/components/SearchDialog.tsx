@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, BookOpen, FlaskConical, ListChecks, Search, X } from 'lucide-react'
 import { chapters, chapterLink, labs, labLink, two } from '../course'
+import { lessons } from '../lessons'
+import { total } from '../questions'
 import { normalize, useDialog } from '../lib/site'
 
 const entries = [
   ...chapters.map((item, i) => ({
-    path: chapterLink(i + 1),
+    path: chapterLink(i),
     icon: BookOpen,
     title: item.name,
-    kind: '第 ' + two(i + 1) + ' 章',
+    kind: '第 ' + two(i) + ' 章',
     terms: [item.en, item.desc, item.tags, item.question],
   })),
   ...labs.map((item, i) => ({
@@ -18,11 +20,21 @@ const entries = [
     kind: '实验 ' + two(i + 1),
     terms: [item.en, item.goal, item.tags, item.formula],
   })),
+  ...lessons.flatMap(
+    (lesson, n) =>
+      lesson?.parts.map((part, i) => ({
+        path: chapterLink(n) + '?part=' + (i + 1),
+        icon: BookOpen,
+        title: part.title,
+        kind: '小节 ' + two(n) + ' · ' + two(i + 1),
+        terms: [part.body, part.example ?? '', part.math ?? ''],
+      })) ?? [],
+  ),
   {
     path: '#quiz',
     icon: ListChecks,
     title: '随堂自测',
-    kind: '15 题',
+    kind: total + ' 题',
     terms: ['进度 习题 试题 测验 练习 quiz'],
   },
 ]
@@ -49,7 +61,7 @@ export function SearchDialog({ close }: { close: () => void }) {
         <Search size={21} />
         <input
           ref={input}
-          placeholder="搜索章节、实验、公式…"
+          placeholder="搜索章节、实验、公式与正文…"
           aria-label="站内搜索"
           role="combobox"
           aria-expanded={true}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Hand, Pause, Play, RotateCcw } from 'lucide-react'
+import { ArrowUpRight, Hand, Pause, Play, RotateCcw } from 'lucide-react'
 import { useOrbit, usePlayback, useCanvas } from '../lib/canvas'
 import { sampleManifold, evalManifoldPoint, vAdd, vScale, type ManifoldId } from '../lib/math3d'
 import { axes, arrow, curve, dot, label, line, projection, surfaceMesh } from '../lib/plot'
@@ -12,6 +12,16 @@ const options = [
 const tau = Math.PI * 2
 const orange = '#ec531f'
 const blue = '#0b389b'
+
+function coordinates(id: ManifoldId, t: number) {
+  return id === 'torus'
+    ? [t, 1.2 - 0.82 * Math.sin(2 * t + 0.24)]
+    : id === 'sphere'
+      ? [t, 1.09 + 0.61 * Math.cos(2 * t)]
+      : [1.24 * Math.cos(t), 0.96 * Math.sin(t)]
+}
+const parameter = (id: ManifoldId, phase: number) =>
+  (id === 'torus' ? -0.12 : id === 'sphere' ? 0.98 : 0.82) - phase
 
 function draw(
   ctx: CanvasRenderingContext2D,
@@ -32,17 +42,12 @@ function draw(
   axes(ctx, project, false, w, h)
   surfaceMesh(ctx, project, id)
   // A curve on M, with its derivative drawn at the marked point.
-  const uv = (t: number) =>
-    tube
-      ? [t, 1.2 - 0.82 * Math.sin(2 * t + 0.24)]
-      : sphere
-        ? [t, 1.09 + 0.61 * Math.cos(2 * t)]
-        : [1.24 * Math.cos(t), 0.96 * Math.sin(t)]
+  const uv = (t: number) => coordinates(id, t)
   const pos = (t: number) => {
     const [u, v] = uv(t)
     return evalManifoldPoint(id, u, v)
   }
-  const t = (tube ? -0.12 : sphere ? 0.98 : 0.82) - phase
+  const t = parameter(id, phase)
   const [u, v] = uv(t)
   const s = sampleManifold(id, u, v),
     p = project(s.p)
@@ -131,6 +136,14 @@ export function HeroManifoldCanvas() {
   const { view, reset, controls } = useOrbit(0.48, 0.61, () => setPlay(false))
   const holder = usePlayback(play, (dt) => setPhase((t) => (t + dt * 0.45) % tau), 24)
   const ref = useCanvas((ctx, w, h) => draw(ctx, w, h, id, view.yaw, view.pitch, phase))
+  const [u, v] = coordinates(id, parameter(id, phase))
+  const k = sampleManifold(id, u, v).curvature
+  const related =
+    id === 'torus'
+      ? ['gauss', '比较内外圈']
+      : id === 'sphere'
+        ? ['jacobi', '追踪经线']
+        : ['curvature', '寻找渐近方向']
   function restart() {
     reset()
     setPlay(false)
@@ -143,6 +156,29 @@ export function HeroManifoldCanvas() {
         {...controls}
         aria-label="可旋转的曲面 M。橙色曲线上标出底点 p、切平面与两支切向量。拖动或用方向键旋转，Home 键复位。"
       />
+      <div className="probe">
+        <label>
+          移动 p
+          <input
+            type="range"
+            aria-label="沿曲线移动底点 p"
+            min={0}
+            max={360}
+            value={Math.round((phase * 360) / tau)}
+            onChange={(e) => {
+              setPlay(false)
+              setPhase((tau * e.target.valueAsNumber) / 360)
+            }}
+          />
+        </label>
+        <span role="img" aria-label={'当前位置的高斯曲率为 ' + k.toFixed(3)} title="p 点的高斯曲率">
+          K = {k.toFixed(3)}
+        </span>
+        <a href={'#lab/' + related[0]}>
+          {related[1]}
+          <ArrowUpRight size={15} />
+        </a>
+      </div>
       <div className="plot-strip">
         <span className="drag-note">
           <Hand size={15} />

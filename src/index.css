@@ -397,6 +397,18 @@ footer {
 .bottom .brand small {
   display: none;
 }
+.c0 {
+  --local: #036d82;
+  --tint: #eef9fd;
+}
+.c6 {
+  --local: #ae3f4f;
+  --tint: #fff4f4;
+}
+.c7 {
+  --local: #047969;
+  --tint: #effbf8;
+}
 .c1 {
   --local: var(--blue);
   --tint: #f3f7ff;

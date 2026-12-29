@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, FlaskConical, ListChecks } from 'lucide-react'
 import { chapters, chapterLink, labs, two } from '../course'
+import { total } from '../questions'
 import { ChapterArt } from './Figures'
 import { HeroManifoldCanvas } from './HeroManifoldCanvas'
 
@@ -21,11 +22,11 @@ export function Home({ scores, last }: HomeProps) {
               </span>
             </h1>
             <p>
-              从曲面上的一支切向量出发，动手理解微分形式与外微分，探索它们如何连接自然梯度、等变网络与生成模型。
+              从极坐标中的一小步出发，理解切向量、外微分与曲率。追踪测地线，探索几何如何进入等变网络和生成模型。
             </p>
             <div className="actions">
-              <a className="btn primary" href={chapterLink(last ?? 1)}>
-                {last ? '继续学习' : '开始学习'}
+              <a className="btn primary" href={chapterLink(last ?? 0)}>
+                {last !== undefined ? '继续学习' : '开始学习'}
                 <ArrowRight size={18} />
               </a>
               <a className="btn" href="#labs">
@@ -46,7 +47,7 @@ export function Home({ scores, last }: HomeProps) {
               <i />
               <span>
                 <ListChecks />
-                15 道自测
+                {total} 道自测
               </span>
             </div>
           </div>
@@ -58,7 +59,7 @@ export function Home({ scores, last }: HomeProps) {
           <h2>学习路径</h2>
           <a href="#quiz" className="progress-link" title="答对一章的全部自测题即可完成该章">
             <span>
-              已完成 <b>{completed}</b> / 5 章
+              已完成 <b>{completed}</b> / {chapters.length} 章
             </span>
             <span className="tracks">
               {scores.map((s, i) => (
@@ -71,12 +72,14 @@ export function Home({ scores, last }: HomeProps) {
         </div>
         <div className="pathways">
           {chapters.map((ch, i) => (
-            <a key={ch.en} href={chapterLink(i + 1)} className={'path-step c' + (i + 1)}>
+            <a key={ch.en} href={chapterLink(i)} className={'path-step c' + i}>
               <div className="step-label">
-                <span>CHAPTER {two(i + 1)}</span>
+                <span>
+                  {i === 0 ? '预备篇' : i >= 6 ? '进阶篇' : 'CHAPTER'} {two(i)}
+                </span>
                 {scores[i] === 3 ? <CircleCheck size={18} aria-label="已完成" /> : <ArrowUpRight size={18} />}
               </div>
-              <ChapterArt chapter={i + 1} />
+              <ChapterArt chapter={i} />
               <h3>{ch.name}</h3>
               <p>{ch.desc}</p>
             </a>

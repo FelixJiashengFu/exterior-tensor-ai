@@ -6,7 +6,49 @@ const ddg: [string, string] = [
   'Keenan Crane · 离散微分几何讲义',
   'https://www.cs.cmu.edu/~kmcrane/Projects/DDG/',
 ]
-export const lessons: Lesson[] = [
+const riemann: [string, string] = [
+  '宾夕法尼亚大学 · 黎曼几何讲义，第 9 章雅可比场',
+  'https://www.cis.upenn.edu/~cis6100/Riemann.pdf#page=86',
+]
+// Chapter 5 has a dedicated interactive code reader.
+export const lessons: (Lesson | null)[] = [
+  {
+    lead: '站在旋转木马上，靠内和靠外的两个人同时转过 30°。两人经历的角度变化相同，脚下划过的弧长却不同。要从坐标算出真实的运动，先弄清坐标里的“一步”代表什么。',
+    parts: [
+      {
+        title: '在一小块区域里给点编号',
+        body: tex`平面上的点可以用 $(x,y)$ 表示，也可以用半径和角度 $(r,\theta)$ 表示。坐标图把空间中的一小块对应到一组数，下面的 $F$ 则反过来把这组数还原成点。`,
+        math: tex`F(r,\theta)=(r\cos\theta,r\sin\theta)`,
+        example: tex`取 $r>0$ 且 $-\pi<\theta<\pi$，就避开了原点和负半轴。在另一张图中把角度范围换成 $(0,2\pi)$，就可以覆盖负半轴。两张图重叠处能光滑地换算坐标。光滑流形正是靠这样的局部坐标图来做微积分。原点可以改用直角坐标覆盖。`,
+      },
+      {
+        title: '两列向量，两个基本动作',
+        body: tex`先固定角度，只改变半径，再固定半径，只改变角度。两次求偏导得到两支向量，它们是雅可比矩阵的两列。在正则点，两列线性无关，任意速度都能唯一写成它们的线性组合。角度一律按弧度计算。`,
+        math: tex`J=DF=\begin{pmatrix}\cos\theta&-r\sin\theta\\\sin\theta&r\cos\theta\end{pmatrix},\qquad\det J=r`,
+        example: tex`在 $(r,\theta)=(2,0)$，两列为 $(1,0)$ 和 $(0,2)$。沿半径每秒走 3 个单位，同时每秒转 1 弧度，速度就是 $(3,2)$。在 $r=0$，第二列消失了，这说明极坐标在这里失效，平面本身仍然光滑。`,
+      },
+      {
+        title: '让一步缩短一半',
+        body: tex`把起点记作 $q$，坐标增量记作 $h$。真实位移由两个位置相减得到，线性预测只需要起点处的矩阵。对这里的光滑映射，当 $h$ 足够小时，误差的范数不超过 $C\lVert h\rVert^2$，其中 $C$ 与步长无关。`,
+        math: tex`F(q+h)-F(q)=Jh+O(\lVert h\rVert^2)`,
+        example: tex`从半径 1.5 处出发，同时增加 1 个长度单位和 $\pi/6$ 弧度。默认实验的误差约为 0.573。把两个增量同时减半，误差降到约 0.142。若只沿半径走，映射已经是线性的，误差为零。`,
+        lab: 'polar',
+      },
+      {
+        title: '速度往前推，测量往回拉',
+        body: tex`把运动写成曲线 $q(t)$，链式法则告诉我们，速度 $v=\dot q$ 经 $F$ 推前后是 $Jv$。假如终点有一支温度计，记录空间里的温度 $f$，也可以先把温度写成坐标的函数，再对时间求导。这两种测量必须一致。`,
+        math: tex`\mathrm d(f\circ F)_q(v)=\mathrm df_{F(q)}(Jv),\qquad F^*\alpha=J^\mathsf{T}\alpha`,
+        example: tex`把余切向量的系数写成列。取 $f(x,y)=x+2y$，在 $(r,\theta)=(2,0)$ 取坐标速度 $(3,1)$，空间速度为 $(3,2)$，直接测得 $3+2\times2=7$。把测量拉回去得到 $(1,4)$，与坐标速度 $(3,1)$ 配对仍是 7。这个配对就是下一章的起点。`,
+      },
+    ],
+    references: [
+      [
+        'MIT 18.02 · 换元、局部线性化与雅可比矩阵',
+        'https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/fc290ffd36e6ad414dd303887f353523_lec_week8.pdf',
+      ],
+      ddg,
+    ],
+  },
   {
     lead: '想象你在地球上记录风向。两座城市都报告“向东”，但从太空看，两支箭头可能指向完全相反的方向。要比较这些数据，先要问每支箭头属于哪个空间。',
     parts: [
@@ -141,5 +183,81 @@ export const lessons: Lesson[] = [
       ['Thomas 等 · Tensor Field Networks', 'https://arxiv.org/abs/1802.08219'],
       ['Chen 与 Lipman · Flow Matching on General Geometries', 'https://arxiv.org/abs/2302.03660'],
     ],
+  },
+  null,
+  {
+    lead: '把一张纸松松地卷成圆柱，沿纸面量两点间一小段铅笔线的长度。只要没有拉伸，长度就不变。但手指沿着圆周滑动时，方向却在变。怎样分开描述这两件事？',
+    parts: [
+      {
+        title: '用第一基本形式量长度',
+        body: tex`设曲面由 $X(u,v)$ 参数化，两列偏导组成矩阵 $J=[X_u\ X_v]$。沿参数速度 $a$ 移动，空间速度为 $Ja$。把它与自身点乘得到第一基本形式，也就是曲面的诱导度量。它还决定局部的夹角和面积。`,
+        math: tex`g=J^\mathsf{T}J,\quad \lVert Ja\rVert^2=a^\mathsf{T}ga,\quad \mathrm dA=\sqrt{\det g}\,\mathrm du\,\mathrm dv`,
+        example: tex`取 $X(u,v)=(R\cos(u/R),R\sin(u/R),v)$，这里 $u$ 是绕圆周的弧长。两列偏导正交且都是单位向量，所以 $g=I$。圆柱与平面局部等距。但绕一周后 $u$ 增加 $2\pi R$，却回到了同一点，平面没有这个周期。`,
+      },
+      {
+        title: '用第二基本形式量弯曲',
+        body: tex`取单位法向 $N$。沿曲线对位置求两次导数，投到法向，含参数加速度的项就消失了。剩下的二阶偏导组成第二基本形式 $b$。用法向加速度除以速率的平方，就得到沿这一方向的法曲率。`,
+        math: tex`b_{ij}=\langle X_{ij},N\rangle,\quad k_n(a)=\frac{a^\mathsf T b a}{a^\mathsf T g a},\quad S=g^{-1}b`,
+        example: tex`形算子 $S=-\mathrm dN$ 的两个特征值是主曲率。圆柱沿轴向的法曲率是零，沿圆周的绝对值是 $1/R$。高斯曲率 $K=k_1k_2$ 为零，平均曲率 $H=(k_1+k_2)/2$ 却非零。反转法向会使 $H$ 变号，$K$ 保持不变。`,
+      },
+      {
+        title: '在马鞍面找一条不弯的截线',
+        body: tex`过一点，沿给定切向和法向张成的平面切开曲面，得到法截线。取正交单位主方向作基，令 $\theta$ 从第一主方向量起，欧拉公式给出该方向的法曲率。`,
+        math: tex`k_n(\theta)=k_1\cos^2\theta+k_2\sin^2\theta`,
+        example: tex`在 $z=(x^2-y^2)/2$ 的原点取向上法向，主曲率为 $1$ 和 $-1$。沿 $45^\circ$ 切开时，两项抵消。这条渐近方向上法曲率为零，但该点的高斯曲率仍为 $-1$。`,
+        lab: 'curvature',
+      },
+      {
+        title: '为什么测地线在空间里也能弯',
+        body: tex`沿曲面走时，坐标基也在变化。把空间加速度投影到切平面，所得切向加速度就是速度的协变导数。它为零的曲线是仿射参数化的测地线。下式中的克里斯托费尔符号记录坐标基的切向变化，重复指标求和。`,
+        math: tex`\ddot u^k+\Gamma^k_{ij}\dot u^i\dot u^j=0,\qquad \Gamma^k_{ij}=g^{k\ell}\langle X_{ij},X_\ell\rangle`,
+        example: tex`把卷起的纸摊平，斜直线在圆柱上对应螺旋线。它的加速度可以沿法向，切向分量却为零。测地线在足够短的区间上最短，继续延长就未必了。单位球上的大圆走过半圈后，反向绕过去更短。`,
+      },
+      {
+        title: '不离开曲面，能测出弯曲吗',
+        body: tex`高斯绝妙定理说明，虽然 $K$ 可以用法向算出，它也完全由度量及其导数决定。一位只能在曲面内测距的观察者，可以比较半径为 $\rho$ 的小测地圆的周长和欧氏圆的周长。`,
+        math: tex`L(\rho)=2\pi\rho\left(1-\frac{K(p)}6\rho^2+o(\rho^2)\right)`,
+        example: tex`单位球上，从北极走弧长 $\rho$ 到达的纬圈半径为 $\sin\rho$，周长为 $2\pi\sin\rho$。展开后读出 $K=1$。下一章把这条纬圈拆开，追踪相邻经线间的间隔。`,
+      },
+    ],
+    references: [ddg, riemann],
+  },
+  {
+    lead: '从北极沿两条经线以同样的速度向南走。赤道之前越走越远，过了赤道又逐渐靠近，最后在南极相遇。接下来先看一束测地线，再把视野扩大到整个曲面。',
+    parts: [
+      {
+        title: '微调出发方向',
+        body: tex`以弧长 $s$ 为参数，沿初始方向角 $\alpha$ 发出单位速测地线 $\gamma_\alpha(s)$。对 $\alpha$ 求导就得到雅可比场 $J$。在曲面上，把初始转向 $E(0)=\partial_\alpha\dot\gamma_\alpha(0)$ 沿参考路径平行移动，得到始终垂直于速度的单位切向量 $E$，就可以写成 $J=jE$。`,
+        math: tex`j''(s)+K(\gamma(s))j(s)=0,\quad j(0)=0,\quad j'(0)=1`,
+        example: tex`同一点出发给出初值 0，每弧度的初始转向给出初始导数 1。小夹角 $\Delta\alpha$ 下，两点的距离一阶近似为 $|j(s)\Delta\alpha|$。极坐标里的雅可比矩阵描述一个映射的微分，这里的场描述一族测地线的变化。`,
+      },
+      {
+        title: '什么时候会再次相遇',
+        body: tex`当曲率恒定，方程有显式解。在单位球上，横向偏离先增后减，到 $s=\pi$ 时再次归零。这时存在两端都为零的非平凡雅可比场，南极因此是北极沿这条经线的共轭点。`,
+        math: tex`j(s)=\begin{cases}\sin(\sqrt K s)/\sqrt K& K>0\\s&K=0\\\sinh(\sqrt{-K}s)/\sqrt{-K}&K<0\end{cases}`,
+        example: tex`把 $K$ 改为 $1/4$，首个共轭点移到 $2\pi$，已在实验的显示范围之外。单位球两极之间有无穷多条最短弧，这也解释了球面流匹配实验为什么避开对跖点。`,
+        lab: 'jacobi',
+      },
+      {
+        title: '把曲率加到整张曲面上',
+        body: tex`对紧致、连通、可定向且无边界的光滑曲面，高斯–博内定理把总高斯曲率与欧拉示性数 $\chi$ 联系起来。若曲面有 $g$ 个把手，则 $\chi=2-2g$。带边界的区域还需要加入边界的测地曲率和角点的外转角。`,
+        math: tex`\int_M K\,\mathrm dA=2\pi\chi(M)=4\pi(1-g)`,
+        example: tex`半径为 $R$ 的球面处处有 $K=1/R^2$，乘以整个球面积 $4\pi R^2$ 得 $4\pi$。标准环面的外圈为正，内圈为负，总和为零。总和为零并不意味着每一点都平坦。`,
+      },
+      {
+        title: '只用三角形也能算出总曲率',
+        body: tex`沿一个顶点剪开相邻的平面三角形，把它们摊到桌面上。围绕顶点的角度加起来若不够一周，留下的缺口就是角亏 $\delta_v$。若摊开时发生重叠，角亏为负。网格各顶点的角亏是集中在这些点上的积分曲率。`,
+        math: tex`\sum_v\delta_v=2\pi V-\pi F=2\pi(V-E+F)`,
+        example: tex`每个三角形的内角和是 $\pi$，所以减去 $\pi F$。封闭网格每条边恰好由两个面共享，故 $3F=2E$。这个等式对三角多面体精确成立，无须先取无限细的网格。正八面体的 6 个顶点各缺 $120^\circ$，合计 $720^\circ$。`,
+        lab: 'gauss',
+      },
+      {
+        title: '回到外微分与 Hodge 分解',
+        body: tex`对连通闭可定向曲面，贝蒂数 $b_k$ 是第 $k$ 个实系数上同调空间的维数。Hodge 理论给每个上同调类选出唯一的调和代表。由 $b_0=b_2=1$ 可以直接读出独立的调和 1-形式有多少。`,
+        math: tex`\chi=b_0-b_1+b_2,\qquad b_1=2g`,
+        example: tex`球面没有非零调和 1-形式，环面有两条独立的周期方向。第 4 章的带孔平面网格有边界，只有一个独立绕孔方向。那里要用对应的离散复形计算，不能套用闭曲面的 $2g$。`,
+      },
+    ],
+    references: [riemann, ddg],
   },
 ]

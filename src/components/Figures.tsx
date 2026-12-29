@@ -1,7 +1,34 @@
 import { useCanvas } from '../lib/canvas'
+import { gaussBonnet, type GaussMesh } from '../lib/gauss'
+import { vCross, vNormalize, vSub } from '../lib/math3d'
 import { arrow, curve, dot, line, projection, surfaceMesh, type Pt } from '../lib/plot'
 
 type Ctx = CanvasRenderingContext2D
+function polar(ctx: Ctx) {
+  const ink = '#036d82'
+  const p = (r: number, t: number) => ({ x: 110 + r * Math.cos(t), y: 103 - r * Math.sin(t) })
+  const angle = Math.PI / 6
+  for (let r = 90; r >= 15; r -= 15) {
+    line(
+      ctx,
+      curve(72, (t) => p(r, Math.PI * t)),
+      r === 90 ? ink : '#74b6c6',
+      0.9,
+      r === 90 ? '#ebf8fa' : undefined,
+    )
+  }
+  for (let i = 0; i <= 12; i++) line(ctx, [p(0, 0), p(90, (angle * i) / 2)], '#74b6c6', 0.9)
+  const sector = (r: number) => curve(16, (t) => p(r, angle * (1 + t)))
+  line(ctx, [...sector(45), ...sector(75).reverse()], ink, 1.2, '#62c8da88', true)
+  const a = p(45, angle)
+  const tangent = (r: number) => ({ x: a.x - r * Math.sin(angle), y: a.y - r * Math.cos(angle) })
+  line(ctx, [p(0, 0), a], ink, 1.8)
+  arrow(ctx, a, p(96, angle), ink, 2.4, 9)
+  arrow(ctx, a, tangent(49), '#e65c28', 2.4, 9)
+  dot(ctx, a, 3.6, ink, '#fff')
+  dot(ctx, p(0, 0), 2.6, ink)
+}
+
 function sheet(ctx: Ctx) {
   surfaceMesh(ctx, projection(108, 58, 35.5, -0.42, -0.43, -0.04), 'saddle', 'blue', true)
   const a = { x: 106, y: 52 }
@@ -161,7 +188,70 @@ function code(ctx: Ctx) {
       1.5,
     )
 }
-const illustrations = [sheet, wedge, boundary, network, code]
+function curvature(ctx: Ctx) {
+  const ink = '#ae3f4f'
+  const project = projection(110, 92, 76, 0.56, 0.41)
+  const point = (r: number, t: number) => {
+    const x = r * Math.cos(t),
+      y = r * Math.sin(t)
+    return project({ x, y: 0.42 * x * x + 0.72 * y * y, z: -y })
+  }
+  for (let i = 10; i >= 1; i--) {
+    const ring = curve(80, (t) => point(i / 10, t * Math.PI * 2))
+    line(ctx, ring, i === 10 ? ink : '#dc8796', i === 10 ? 1.4 : 0.85, i === 10 ? '#fff1f2' : undefined, true)
+  }
+  for (let i = 0; i < 24; i++) {
+    line(
+      ctx,
+      curve(24, (r) => point(r, (i * Math.PI) / 12)),
+      '#dc8796',
+      0.8,
+    )
+  }
+  for (const t of [0, Math.PI / 2]) {
+    const section = curve(48, (u) => point(2 * u - 1, t))
+    line(ctx, section, '#fff', 4.5)
+    line(ctx, section, t ? '#e06622' : ink, 2.3)
+    dot(ctx, section[0], 2.4, t ? '#e06622' : ink)
+    dot(ctx, section[48], 2.4, t ? '#e06622' : ink)
+  }
+  arrow(ctx, point(0, 0), project({ x: 0, y: 1.17, z: 0 }), '#8e283d', 2.1, 8)
+  dot(ctx, point(0, 0), 3.4, ink, '#fff')
+}
+
+let torus: GaussMesh | undefined
+function triangulation(ctx: Ctx) {
+  const ink = '#047969'
+  const n = 12
+  const { vertices, faces } = (torus ??= gaussBonnet('torus', n))
+  const points = vertices.map(projection(0, 0, 1, 0.34, 0.56, -0.17))
+  const screen = points.map(({ x, y }) => ({ x: 110 + 43 * x, y: 60 + 43 * y }))
+  const selected = 2 * n + 2 // A front-facing vertex on the second ring.
+  const visible = faces
+    .map((face) => {
+      const [a, b, c] = face.map((i) => points[i])
+      const normal = vNormalize(vCross(vSub(b, a), vSub(c, a)))
+      return { face, normal, depth: a.z + b.z + c.z }
+    })
+    .filter(({ normal }) => normal.z < 0)
+    .sort((a, b) => a.depth - b.depth)
+  for (const { face, normal } of visible) {
+    const focus = face.includes(selected)
+    const light = 71 - 18 * normal.z - 9 * normal.y + 6 * normal.x
+    const fill = focus ? '#ffdeb3' : 'hsl(168 60% ' + light + '%)'
+    line(
+      ctx,
+      face.map((i) => screen[i]),
+      focus ? '#be571d' : ink,
+      focus ? 1.2 : 0.7,
+      fill,
+      true,
+    )
+  }
+  dot(ctx, screen[selected], 3.6, '#d4551f', '#fff')
+}
+
+const illustrations = [polar, sheet, wedge, boundary, network, code, curvature, triangulation]
 export function ChapterArt({ chapter }: { chapter: number }) {
   const ref = useCanvas((ctx, w, h) => {
     const s = Math.min(w / 210, h / 120)
@@ -169,7 +259,7 @@ export function ChapterArt({ chapter }: { chapter: number }) {
     ctx.scale(s, s)
     ctx.lineJoin = 'round'
     ctx.lineCap = 'round'
-    illustrations[chapter - 1](ctx)
+    illustrations[chapter](ctx)
   })
   return <canvas className="chapter-art" ref={ref} aria-hidden="true" />
 }

@@ -83,6 +83,18 @@ export function readForm(input: string): { degree: FormDegree; values: string[] 
 
 const tex = String.raw
 const help: Record<LabId, string> = {
+  polar: tex`在半径 r 处转过微小角度时，沿圆周的弧长约等于 r 乘以角度的弧度数。雅可比矩阵的两列分别表示沿半径和角度运动的速度，长度是 1 和 r，方向相互垂直。
+$$g=J^\mathsf{T}J=\mathrm{diag}(1,r^2)$$
+把半径改到零，角度就无法区分位置。改回直角坐标仍然可以描述这里的运动。`,
+  curvature: tex`卷起一张纸时，纸上小段曲线的长度没有变化。圆柱沿圆周弯曲，沿轴向却是直的，所以两主曲率之积为零。
+
+第一基本形式测量速度和夹角，第二基本形式测量法向弯曲。取马鞍面原点的两个主曲率为 1 和 −1，将方向转到 45°，两项在法曲率中抵消，高斯曲率仍是 −1。`,
+  jacobi: tex`把初始方向稍微转动，沿经线走同样的弧长 s，横向间隔的一阶系数由雅可比场给出。
+$$j''+Kj=0,\quad j(0)=0,\quad j'(0)=1$$
+单位球面上 $j=\sin s$，赤道处最大，在南极再次为零。平面上 $j=s$，曲率 −1 的双曲平面上则是 $j=\sinh s$。`,
+  gauss: tex`在闭合三角网格的每个顶点，用一整圈减掉周围面角之和，得到角亏。全体面角之和是 $\pi F$，每条边又由两个三角形共享。
+$$\sum_v\delta_v=2\pi V-\pi F=2\pi(V-E+F)$$
+切换球面和环面，观察总角亏从 $4\pi$ 变为 0。环面内圈与外圈的贡献符号相反。`,
   bundle: tex`先看切平面上的等值线。切向量 v 表示运动，余切向量 α 表示测量。二者配对 $\alpha(v)$ 表示沿 v 每单位时间跨过的有向层数。
 
 把箭头调到与等值线平行，读数会变为 0。再把箭头反向，读数符号会翻转。这也解释了为什么微分本身还没有指定一个最陡方向。`,
@@ -115,6 +127,10 @@ $$\omega=B_1^\mathsf T\phi+B_2\psi+h$$
 把端点夹角调为 120°、进度调为 50%。沿直线走到的中点半径只有 0.5，沿测地线走到的点半径仍为 1。流匹配可利用这种路径的切向速度构造训练目标。`,
 }
 const terms: [LabId, RegExp][] = [
+  ['gauss', /角亏|高斯.{0,3}博内|gauss.{0,3}bonnet|欧拉示性|亏格|总曲率/i],
+  ['jacobi', /雅可比场|jacobi field|测地线?偏离|共轭点|经线|双曲平面/i],
+  ['polar', /极坐标|雅可比|坐标图|线性化|jacobian|链式法则/i],
+  ['curvature', /主曲率|法曲率|高斯曲率|平均曲率|基本形式|法截|渐近方向|圆柱|曲率怎么变/i],
   ['slater', /slater|电子|费米|fermi|波函数|轨道/i],
   ['transport', /平行移动|和乐|holonomy|gauge|规范|联络|闭路|方向变了/i],
   ['equivariance', /se\(3\)|so\(3\)|等变|分子|e3nn|旋转|relu/i],
@@ -172,7 +188,23 @@ export function localAnswer(q: string): Message {
     )
   }
   const chapter = chapters.findIndex((ch) => ch.question === q)
-  if (chapter === 3)
+  if (chapter === 0) return answer(help.polar, labLink('polar'))
+  if (chapter === 1) return answer(help.transport, labLink('transport'))
+  if (chapter === 2) return answer(help.wedge, labLink('wedge'))
+  if (chapter === 3) return answer(help.stokes, labLink('stokes'))
+  if (chapter === 6) return answer(help.curvature, labLink('curvature'))
+  if (chapter === 7) return answer(help.jacobi, labLink('jacobi'))
+  if (/推前|拉回|pullback|pushforward/i.test(q))
+    return answer(
+      tex`推前把参数速度 v 送到 $Jv$。拉回把目标上的线性测量带回参数空间。两者的联系是 $(F^*\alpha)(v)=\alpha(Jv)$。用列向量写测量系数，就得到 $J^\mathsf T\alpha$。`,
+      '#ch0?part=4',
+    )
+  if (/克里斯托费尔|Christoffel|协变导数|测地线方程/i.test(q))
+    return answer(
+      tex`普通导数只看向量分量的变化，协变导数还要计入局部基的变化。在嵌入欧氏空间的曲面上，把沿路径的空间导数投影到切平面，就得到诱导联络的协变导数。匀速大圆的加速度始终指向球心，所以它的切向投影为零。`,
+      '#ch6?part=4',
+    )
+  if (chapter === 4)
     return answer(
       '可以从三个问题开始。更新参数时，用什么度量衡量距离？旋转分子时，哪些输出应跟着旋转？预测流动时，有没有必须严格满足的守恒条件？\n\n这分别对应自然梯度、等变网络和离散 Hodge 分解。',
       '#ch4',

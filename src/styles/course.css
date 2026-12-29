@@ -217,6 +217,8 @@ textarea::placeholder {
   color: var(--muted);
 }
 .chapter-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 5px;
   border-radius: 12px;
@@ -364,6 +366,23 @@ textarea::placeholder {
   padding: 20px 22px;
   position: sticky;
   top: calc(var(--bar) + 24px);
+}
+.contents {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+.contents summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.contents a[aria-current] {
+  color: var(--local);
+  font-weight: 600;
+}
+.lesson-rail .contents a {
+  font-size: 14px;
+  padding-block: 7px;
 }
 .lesson-rail h2 {
   font-size: 17px;
@@ -523,6 +542,10 @@ textarea::placeholder {
   border-radius: 9px;
   font-size: 15px;
 }
+.explanation .review {
+  margin-top: 10px;
+  font-size: 14px;
+}
 .explanation p {
   margin-top: 6px;
 }
@@ -575,6 +598,14 @@ textarea::placeholder {
     gap: 4px 16px;
     padding: 10px 16px;
   }
+  .contents {
+    width: 100%;
+    padding-block: 4px 8px;
+    margin-bottom: 4px;
+  }
+  .contents summary {
+    font-size: 14px;
+  }
   .lesson-rail h2,
   .lesson-rail button {
     margin: 0;
@@ -598,9 +629,6 @@ textarea::placeholder {
   .lab-row p {
     flex: 1;
     font-size: 14px;
-  }
-  .chapter-list {
-    flex-wrap: wrap;
   }
   .chapter-list a {
     font-size: 13px;

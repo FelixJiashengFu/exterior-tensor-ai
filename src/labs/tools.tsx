@@ -1,5 +1,5 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
-import { Check, Copy, Download, Pause, Play, RotateCcw, Sparkles } from 'lucide-react'
+import { Check, Copy, Download, Pause, Pin, PinOff, Play, RotateCcw, Sparkles } from 'lucide-react'
 import { type Lab, labLink } from '../course'
 import { type Ask } from '../components/Lesson'
 import { MathTex } from '../components/MathTex'
@@ -49,7 +49,16 @@ export function format(n: number, d = 3) {
 export const rad = (angle: number) => (angle * Math.PI) / 180
 export const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(x, max))
 
-type LabContext = { lab: Lab; ask: Ask; reset: () => void }
+export type Snapshot = { route: string; details: string }
+type LabContext = {
+  lab: Lab
+  ask: Ask
+  reset: () => void
+  saved: Snapshot | null
+  pin: (next: Snapshot | null) => void
+  restore: () => void
+  persistent: boolean
+}
 export const LabInfo = createContext<LabContext | null>(null)
 
 type FrameProps = {
@@ -72,7 +81,7 @@ export function Frame({
   table,
   symbolic = false,
 }: FrameProps) {
-  const { lab, ask, reset } = useContext(LabInfo)!
+  const { lab, ask, reset, saved, pin, restore, persistent } = useContext(LabInfo)!
   const ref = useRef<HTMLDivElement>(null)
   const params = new URLSearchParams(
     Object.entries(state).map(([key, v]) => [key, typeof v === 'boolean' ? (v ? '1' : '0') : String(v)]),
@@ -136,7 +145,7 @@ export function Frame({
           <RotateCcw />
           重置
         </button>
-        <button onClick={copy}>
+        <button aria-label="复制实验链接" onClick={copy}>
           {status === 'done' ? (
             <>
               <Check />
@@ -145,10 +154,21 @@ export function Frame({
           ) : (
             <>
               <Copy />
-              复制实验链接
+              <span className="wide-label">复制实验链接</span>
+              <span className="compact-label">复制链接</span>
             </>
           )}
         </button>
+        {!symbolic && (
+          <button
+            onClick={() => pin(saved ? null : { route, details })}
+            aria-pressed={!!saved}
+            title="保留这组参数和读数，再调整实验进行对比"
+          >
+            {saved ? <PinOff /> : <Pin />}
+            {saved ? '取消对照' : '固定对照'}
+          </button>
+        )}
         {!symbolic && (
           <button onClick={save}>
             <Download />
@@ -168,6 +188,31 @@ export function Frame({
           问导师
         </button>
       </div>
+      {saved && !symbolic && (
+        <section className="comparison" aria-label="实验读数对照">
+          <p>
+            <b>对照</b>
+            {saved.details}
+          </p>
+          <p>
+            <b>当前</b>
+            {details}
+          </p>
+          <div>
+            <button onClick={restore} disabled={route === saved.route}>
+              恢复对照参数
+            </button>
+            <button onClick={() => pin({ route, details })} disabled={route === saved.route}>
+              更新对照
+            </button>
+          </div>
+          <small>
+            {persistent
+              ? '对照仅保存在本机浏览器，分享链接只包含当前参数。'
+              : '浏览器存储不可用，离开此页后对照会丢失。'}
+          </small>
+        </section>
+      )}
       {status === 'failed' && (
         <label className="copy-error">
           无法访问剪贴板，请手动复制

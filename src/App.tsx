@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Download, Github, Menu, Search, Sparkles, X } from 'lucide-react'
-import { type LessonPrompt, chapters, labs, repoUrl } from './course'
+import { type LessonPrompt, chapters, isChapter, labs, repoUrl } from './course'
 import { recall, remember } from './lib/site'
 import { scoresFrom, validAnswers, type Answers } from './questions'
 import { Mark } from './components/Figures'
 import { Home } from './components/Home'
-import { SearchDialog } from './components/SearchDialog'
+const SearchDialog = lazy(() =>
+  import('./components/SearchDialog').then((m) => ({ default: m.SearchDialog })),
+)
 
 const Lesson = lazy(() => import('./components/Lesson').then((m) => ({ default: m.Lesson })))
 const Quiz = lazy(() => import('./components/Quiz').then((m) => ({ default: m.Quiz })))
@@ -39,23 +41,19 @@ export default function App() {
   const [prompt, setPrompt] = useState<LessonPrompt | null>(null)
   const [answers, setAnswers] = useState<Answers>(() => recall('answers', {}, validAnswers))
   const [persistent, setPersistent] = useState(true)
-  const [last, setLast] = useState<number | undefined>(() =>
-    recall(
-      'last',
-      undefined,
-      (v): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 5,
-    ),
-  )
+  const [last, setLast] = useState<number | undefined>(() => recall('last', undefined, isChapter))
   const scores = scoresFrom(answers)
   const route = href.split('?')[0]
-  const ch = Number(/^#ch([1-5])$/.exec(route)?.[1] || 0)
-  const quiz = /^#quiz(?:\/([1-5]))?$/.exec(route)
+  const number = Number(/^#ch(0|[1-9]\d*)$/.exec(route)?.[1])
+  const ch = isChapter(number) ? number : undefined
+  const quizMatch = /^#quiz(?:\/(0|[1-9]\d*))?$/.exec(route)
+  const quiz = quizMatch?.[1] && !isChapter(Number(quizMatch[1])) ? null : quizMatch
   const lab = labs.find((l) => '#lab/' + l.id === route)
   const home = ['#home', '#chapters'].includes(route)
   const active =
     ch === 5
       ? '#ch5'
-      : ch || route === '#chapters'
+      : ch !== undefined || route === '#chapters'
         ? '#chapters'
         : route.startsWith('#lab')
           ? '#labs'
@@ -63,10 +61,11 @@ export default function App() {
             ? '#quiz'
             : '#home'
   const toggle = useRef<HTMLButtonElement>(null)
-  const heading = ch
-    ? chapters[ch - 1].name
-    : (lab?.name ??
-      (quiz ? '随堂自测' : route === '#labs' ? '交互实验室' : '外微分与张量丛，现代 AI 的几何语言'))
+  const heading =
+    ch !== undefined
+      ? chapters[ch].name
+      : (lab?.name ??
+        (quiz ? '随堂自测' : route === '#labs' ? '交互实验室' : '外微分与张量丛，现代 AI 的几何语言'))
   const ask = (q?: string, context?: Omit<LessonPrompt, 'text'>) => {
     setStarted(true)
     setPrompt(q ? { text: q, ...context } : null)
@@ -114,8 +113,8 @@ export default function App() {
   }, [menu, popup])
   useEffect(() => {
     document.title = '几何图谱 · ' + heading
-    const current = ch || lab?.ch
-    if (current) {
+    const current = ch ?? lab?.ch
+    if (current !== undefined) {
       setLast(current)
       remember('last', current)
     }
@@ -197,8 +196,8 @@ export default function App() {
             <Home scores={scores} last={last} />
           ) : ch === 5 ? (
             <Code />
-          ) : ch ? (
-            <Lesson key={ch} n={ch} score={scores[ch - 1]} ask={ask} />
+          ) : ch !== undefined ? (
+            <Lesson key={ch} n={ch} score={scores[ch]} ask={ask} />
           ) : route === '#labs' ? (
             <AllLabs />
           ) : lab ? (
@@ -206,7 +205,7 @@ export default function App() {
           ) : quiz ? (
             <Quiz
               key={route}
-              ch={Number(quiz[1]) || undefined}
+              ch={quiz[1] === undefined ? undefined : Number(quiz[1])}
               answers={answers}
               change={change}
               persistent={persistent}
@@ -237,7 +236,11 @@ export default function App() {
           </a>
         </div>
       </footer>
-      {popup === 'search' && <SearchDialog close={() => setPopup('')} />}
+      {popup === 'search' && (
+        <Suspense fallback={null}>
+          <SearchDialog close={() => setPopup('')} />
+        </Suspense>
+      )}
       {started && (
         <Suspense fallback={null}>
           <Tutor

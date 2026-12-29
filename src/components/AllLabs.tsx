@@ -22,11 +22,11 @@ export function LabRow({ lab }: { lab: Lab }) {
 }
 
 export function AllLabs() {
-  const [filter, setFilter] = useState(0)
+  const [filter, setFilter] = useState(-1)
   const [query, setQuery] = useState('')
   const items = labs.filter(
     (lab) =>
-      (!filter || lab.ch === filter) &&
+      (filter === -1 || lab.ch === filter) &&
       normalize([lab.name, lab.en, lab.goal, lab.tags, lab.formula].join(' ')).includes(normalize(query)),
   )
   return (
@@ -53,11 +53,17 @@ export function AllLabs() {
         </div>
       </div>
       <div className="filters" role="group" aria-label="按章节筛选">
-        {['全部实验', ...chapters.slice(0, 4).map((ch) => ch.name)].map((text, i) => (
-          <button key={text} aria-pressed={filter === i} onClick={() => setFilter(i)}>
-            {text}
-          </button>
-        ))}
+        <button aria-pressed={filter === -1} onClick={() => setFilter(-1)}>
+          全部实验
+        </button>
+        {chapters.map(
+          (ch, i) =>
+            labs.some((l) => l.ch === i) && (
+              <button key={ch.en} aria-pressed={filter === i} onClick={() => setFilter(i)}>
+                {ch.name}
+              </button>
+            ),
+        )}
       </div>
       <div className="lab-index">
         {items.map((lab) => (
@@ -70,7 +76,7 @@ export function AllLabs() {
               className="text-link"
               onClick={() => {
                 setQuery('')
-                setFilter(0)
+                setFilter(-1)
               }}
             >
               <X size={15} />

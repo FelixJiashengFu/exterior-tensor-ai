@@ -1,3 +1,6 @@
+.compact-labs {
+  display: none;
+}
 .experiment {
   max-width: 1200px;
 }
@@ -613,6 +616,16 @@
   .form-editor .control {
     min-width: 0;
   }
+  .compact-labs {
+    display: block;
+    width: 6em;
+    padding-block: 6px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--blue);
+    border: 0;
+  }
+  .lab-caption,
   .switch-labs {
     display: none;
   }
@@ -730,5 +743,92 @@
   }
   .form-editor .segments button {
     flex: 1 1 40%;
+  }
+}
+
+.tool-row .compact-label {
+  display: none;
+}
+.tool-row button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 20px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper);
+}
+.comparison b {
+  color: var(--green);
+  margin-right: 12px;
+}
+.comparison p:nth-child(2) b {
+  color: var(--blue);
+}
+.comparison small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.comparison div {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: end;
+}
+.comparison button {
+  padding: 5px 0;
+  color: var(--blue);
+  font-weight: 600;
+}
+.comparison button:enabled:hover {
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .tool-row .wide-label,
+  .tool-row button:not(.tutor-lab) svg {
+    display: none;
+  }
+  .tool-row .compact-label {
+    display: inline;
+  }
+  .tool-row {
+    justify-content: space-between;
+    padding: 7px 8px;
+    gap: 0;
+  }
+  .tool-row button {
+    padding: 9px 5px;
+  }
+  .tool-row button.tutor-lab {
+    margin-left: 0;
+  }
+  .comparison {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  .comparison div {
+    grid-column: 1;
+    grid-row: auto;
+    flex-direction: row;
+    justify-content: start;
+    gap: 20px;
+  }
+}
+@media (max-width: 370px) {
+  .tool-row {
+    padding-inline: 3px;
+  }
+  .tool-row button {
+    padding-inline: 3px;
+    font-size: 12px;
   }
 }

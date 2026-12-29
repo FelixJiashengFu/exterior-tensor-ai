@@ -2,9 +2,14 @@ import { ArrowLeft, ArrowRight, ChevronRight, ListChecks } from 'lucide-react'
 import { lazy, useState } from 'react'
 import { type Lab, chapters, chapterLink, labs, labLink, two } from '../course'
 import { type Ask } from '../components/Lesson'
-import { LabInfo } from './tools'
+import { recall, remember } from '../lib/site'
+import { LabInfo, type Snapshot } from './tools'
 
 const components = {
+  polar: lazy(() => import('./Polar')),
+  curvature: lazy(() => import('./Curvature')),
+  jacobi: lazy(() => import('./Jacobi')),
+  gauss: lazy(() => import('./Gauss')),
   bundle: lazy(() => import('./Bundle')),
   transport: lazy(() => import('./Transport')),
   wedge: lazy(() => import('./Wedge')),
@@ -18,6 +23,32 @@ const components = {
 }
 export default function LabPage({ lab, ask }: { lab: Lab; ask: Ask }) {
   const [revision, increment] = useState(0)
+  const storageKey = 'comparison-' + lab.id
+  const [saved, setSaved] = useState(() =>
+    recall<Snapshot | null>(
+      storageKey,
+      null,
+      (v): v is Snapshot =>
+        !!v &&
+        typeof v === 'object' &&
+        'details' in v &&
+        typeof v.details === 'string' &&
+        'route' in v &&
+        typeof v.route === 'string' &&
+        v.route.startsWith(labLink(lab.id) + '?'),
+    ),
+  )
+  const [persistent, setPersistent] = useState(true)
+  function pin(next: Snapshot | null) {
+    setSaved(next)
+    setPersistent(remember(storageKey, next))
+  }
+  function restore() {
+    if (!saved) return
+    // Even on the saved URL the live sliders may have moved since landing.
+    if (location.hash === saved.route) increment((n) => n + 1)
+    else location.hash = saved.route
+  }
   const reset = () => {
     if (location.hash.includes('?')) location.replace(labLink(lab.id))
     else increment((n) => n + 1)
@@ -32,10 +63,23 @@ export default function LabPage({ lab, ask }: { lab: Lab; ask: Ask }) {
         <a href="#labs">交互实验</a>
         <ChevronRight />
         <a href={chapterLink(lab.ch)}>
-          第 {lab.ch} 章 · {chapters[lab.ch - 1].name}
+          第 {lab.ch} 章 · {chapters[lab.ch].name}
         </a>
         <ChevronRight />
-        实验 {two(i + 1)}
+        <span className="lab-caption">实验 {two(i + 1)}</span>
+        <select
+          className="compact-labs"
+          aria-label="切换实验"
+          value={lab.id}
+          onChange={(e) => (location.hash = labLink(e.target.value))}
+        >
+          {labs.map((entry, j) => (
+            <option key={entry.id} value={entry.id}>
+              实验 {two(j + 1)}
+              {lab.id === entry.id ? '' : ' · ' + entry.name}
+            </option>
+          ))}
+        </select>
       </div>
       <div className="page-title">
         <div>
@@ -56,7 +100,7 @@ export default function LabPage({ lab, ask }: { lab: Lab; ask: Ask }) {
           ))}
         </div>
       </div>
-      <LabInfo.Provider value={{ lab, ask, reset }}>
+      <LabInfo.Provider value={{ lab, ask, reset, saved, pin, restore, persistent }}>
         <Component key={revision} />
       </LabInfo.Provider>
       <div className="end-links">

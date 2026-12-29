@@ -8,6 +8,7 @@ import {
   Download,
   ListChecks,
 } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { type LabId, labs, labLink, two } from '../course'
 import { saveFile, useCopy } from '../lib/site'
 import { ChapterNav } from './Lesson'
@@ -19,6 +20,34 @@ const source = (id: LabId) => files['../examples/' + id + '.py'].trim()
 const tex = String.raw
 // Each snippet is also an independently executable Python file.
 const entries: Record<LabId, [string, string, string, string, string]> = {
+  polar: [
+    '极坐标与线性化',
+    tex`F(q+\Delta)-F(q)\approx DF_q\,\Delta`,
+    '在半径和角度上同时迈一步，比较真实终点与一阶预测。两列偏导张成的单位参数格面积是 r。',
+    '可用局部线性化检查自动微分的方向导数。将同一个增量减半，观察误差怎样变化。',
+    '起点半径 1.5，行列式为 1.5。步长减半后，误差从约 0.572745 降至 0.142316。',
+  ],
+  curvature: [
+    '法截线与主曲率',
+    tex`k_n=k_1\cos^2\theta+k_2\sin^2\theta`,
+    '在二次曲面的原点，把单位方向代入第二基本形式。法曲率随方向改变，高斯曲率由两个主曲率的乘积给出。',
+    '可沿多个方向取样曲面高度，利用二阶中心差分与解析法曲率作对照。',
+    '鞍面原点 K = −1，H = 0。30° 的法曲率为 0.5，45° 和 135° 对应零法曲率。',
+  ],
+  jacobi: [
+    '测地线偏离',
+    tex`j''+Kj=0,\qquad j(0)=0,\quad j'(0)=1`,
+    '从同一点出发，初始方向改变一个微小角度，横向偏离的一阶系数由曲率决定。',
+    '独立积分这个二阶方程，再用解析解和守恒量 (j′)² + Kj² 交叉核对。',
+    '当弧长为 π，K 依次取 1、0、−1 时，偏离量分别约为 0、3.141593、11.548739。',
+  ],
+  gauss: [
+    '角亏与欧拉示性数',
+    tex`\sum_v\left(2\pi-\sum_{f\ni v}\theta_{fv}\right)=2\pi(V-E+F)`,
+    '剪开正八面体任一顶点的四个面，铺平后会留下三分之一圈的缺口。',
+    '检查闭合三角网格时，可将逐点累积的角亏与独立计数的顶点、边、面作对照。',
+    '正八面体满足 6 − 12 + 8 = 2。每个顶点角亏 120°，总和为 4π。',
+  ],
   bundle: [
     '切空间与余切',
     tex`P_x v=v-(x^\mathsf T v)x,\quad\|x\|=1`,
@@ -128,6 +157,17 @@ export function RosettaStone() {
   const item = labs.find((l) => l.id === selected) ?? labs[0]
   const [name, formula, meaning, implementation, expected] = entries[item.id]
   const code = source(item.id)
+  const topics = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const list = topics.current
+    const active = list?.querySelector<HTMLElement>('[aria-current]')
+    if (!list || !active) return
+    // Reveal the active example without scrolling the entire chapter.
+    const offset = active.getBoundingClientRect().top - list.getBoundingClientRect().top
+    if (offset < 0 || offset + active.offsetHeight > list.clientHeight) {
+      list.scrollTop += offset - (list.clientHeight - active.offsetHeight) / 2
+    }
+  }, [item.id])
   const { status, copy } = useCopy(code)
   function save(all = false) {
     const text = all ? labs.map((l) => '# %% ' + l.name + '\n' + source(l.id)).join('\n\n') : code
@@ -158,7 +198,7 @@ export function RosettaStone() {
       </div>
       <div className="code-layout">
         <aside>
-          <div className="topics" role="navigation" aria-label="代码主题">
+          <div ref={topics} className="topics" role="navigation" aria-label="代码主题">
             {labs.map((lab, i) => (
               <a key={lab.id} href={topic(lab.id)} aria-current={lab.id === item.id ? 'page' : undefined}>
                 <small>{two(i + 1)}</small>
@@ -179,11 +219,11 @@ export function RosettaStone() {
             ))}
           </select>
           <p className="small-note">
-            示例使用 PyTorch，第 09 例还需{' '}
+            坐标、曲率、测地线偏离与角亏示例仅用 Python 标准库。其余示例使用 PyTorch，分子等变性还需{' '}
             <a href="https://e3nn.org/" target="_blank" rel="noreferrer">
               e3nn
             </a>
-            。本地验证版本为 PyTorch 2.13.0 和 e3nn 0.6.0。
+            。
           </p>
         </aside>
         <div className="snippet">
@@ -200,7 +240,7 @@ export function RosettaStone() {
             {meaning}
           </p>
           <p>
-            <b>离散与 AI</b>
+            <b>计算与应用</b>
             {implementation}
           </p>
           <div className="code-box">
@@ -241,8 +281,8 @@ export function RosettaStone() {
           本章自测
           <ListChecks size={17} />
         </a>
-        <a className="text-link" href="#labs">
-          实验目录
+        <a className="text-link" href="#ch6">
+          下一章
           <ArrowRight size={16} />
         </a>
       </div>

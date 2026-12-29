@@ -59,6 +59,7 @@ dialog::backdrop {
   background: #f0f4fa;
 }
 #results small {
+  white-space: nowrap;
   margin-left: auto;
   color: var(--muted);
   font-weight: 400;

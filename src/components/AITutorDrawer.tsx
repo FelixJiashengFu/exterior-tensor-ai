@@ -13,7 +13,14 @@ interface Props {
   incomingPrompt: LessonPrompt | null
   onConsumePrompt: () => void
 }
-const prompts = ['为什么 d² = 0？', '计算 d(-y dx + x dy)', '自然梯度是什么？', '交换两个电子会怎样？']
+const prompts = [
+  '雅可比场是什么？',
+  '环面的总曲率是多少？',
+  '为什么 d² = 0？',
+  '计算 d(-y dx + x dy)',
+  '自然梯度是什么？',
+  '交换两个电子会怎样？',
+]
 function Text({ value }: { value: string }) {
   const parts = value.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+\$|\*\*[^*\n]+\*\*)/g)
   return (

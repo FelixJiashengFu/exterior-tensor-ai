@@ -12,6 +12,8 @@
   top: calc(var(--bar) + 24px);
 }
 .topics {
+  max-height: max(180px, calc(100svh - var(--bar) - 170px));
+  overflow-y: auto;
   padding: 8px;
   border-radius: var(--radius);
   background: white;

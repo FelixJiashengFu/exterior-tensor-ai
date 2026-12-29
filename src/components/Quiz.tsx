@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  ArrowUpRight,
   ArrowRight,
   CheckCircle2,
   ChevronRight,
@@ -26,12 +27,11 @@ export function Quiz({ ch, answers, change, persistent }: Props) {
     change({})
     setConfirm(false)
   }
-  if (ch) return <QuizSet ch={ch} answers={answers} change={change} persistent={persistent} />
-  const next =
-    Math.max(
-      0,
-      scores.findIndex((score) => score < 3),
-    ) + 1
+  if (ch !== undefined) return <QuizSet ch={ch} answers={answers} change={change} persistent={persistent} />
+  const next = Math.max(
+    0,
+    scores.findIndex((score) => score < 3),
+  )
   return (
     <div className="wrap inner-page quiz-index">
       <div className="crumb">
@@ -62,8 +62,8 @@ export function Quiz({ ch, answers, change, persistent }: Props) {
       </section>
       <div className="lab-index">
         {chapters.map((chapter, i) => (
-          <a key={i} href={'#quiz/' + (i + 1)} className={'quiz-row c' + (i + 1)}>
-            <small>{two(i + 1)}</small>
+          <a key={i} href={'#quiz/' + i} className={'quiz-row c' + i}>
+            <small>{two(i)}</small>
             <strong>{chapter.name}</strong>
             <span>
               {scores[i] === 3 ? (
@@ -106,7 +106,7 @@ export function Quiz({ ch, answers, change, persistent }: Props) {
 }
 
 function QuizSet({ ch, answers, change, persistent }: Props & { ch: number }) {
-  const list = questions[ch - 1]
+  const list = questions[ch]
   const [index, setIndex] = useState(() =>
     Math.max(
       0,
@@ -117,7 +117,7 @@ function QuizSet({ ch, answers, change, persistent }: Props & { ch: number }) {
   const key = itemKey(ch, index),
     selected = answers[key],
     q = list[index]
-  const count = scoresFrom(answers)[ch - 1]
+  const count = scoresFrom(answers)[ch]
   const ok = q.answer === selected
   const retry = () => {
     const updated = { ...answers }
@@ -139,7 +139,7 @@ function QuizSet({ ch, answers, change, persistent }: Props & { ch: number }) {
       <div className="page-title">
         <div>
           <div className="eyebrow">Chapter {two(ch)} · Quiz</div>
-          <h1>{chapters[ch - 1].name}</h1>
+          <h1>{chapters[ch].name}</h1>
         </div>
         <div className="quiz-steps">
           {list.map((item, i) => {
@@ -178,7 +178,7 @@ function QuizSet({ ch, answers, change, persistent }: Props & { ch: number }) {
                 回到未完成的题目
               </button>
             )}
-            {count === 3 && ch < 5 && (
+            {count === 3 && ch + 1 < chapters.length && (
               <a className="btn primary" href={chapterLink(ch + 1)}>
                 学习下一章 <ArrowRight size={18} />
               </a>
@@ -212,6 +212,10 @@ function QuizSet({ ch, answers, change, persistent }: Props & { ch: number }) {
               <div className={'explanation ' + (ok ? 'right' : 'wrong')}>
                 <strong>{ok ? '回答正确' : '正确选项为 ' + 'ABC'[q.answer]}</strong>
                 <p>{q.reason}</p>
+                <a href={q.review[1]} className="text-link review">
+                  {q.review[0]}
+                  <ArrowUpRight size={15} />
+                </a>
               </div>
             )}
           </div>
