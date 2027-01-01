@@ -42,7 +42,7 @@ export function Home({ scores, last }: HomeProps) {
                 <FlaskConical size={17} />
                 探索实验室
               </a>
-              <a className="btn" href={repoUrl} target="_blank" rel="noreferrer" aria-label="在 GitHub 上给课程点星">
+              <a className="btn" href={repoUrl} target="_blank" rel="noreferrer" title="在 GitHub 上给课程点星">
                 <Star size={17} aria-hidden="true" />
                 GitHub Star
               </a>
