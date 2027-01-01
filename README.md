@@ -2,6 +2,8 @@
 
 **[打开交互课程](https://felixjiashengfu.github.io/exterior-tensor-ai/)　·　[知识地图](https://felixjiashengfu.github.io/exterior-tensor-ai/#map)　·　[二十二个实验](https://felixjiashengfu.github.io/exterior-tensor-ai/#labs)　·　[公式与代码](https://felixjiashengfu.github.io/exterior-tensor-ai/#ch5)　·　[随堂自测](https://felixjiashengfu.github.io/exterior-tensor-ai/#quiz)**
 
+<a href="https://github.com/FelixJiashengFu/exterior-tensor-ai#start-of-content" title="打开仓库后，点击右上角的 Star"><img src=".github/star-zh.svg" width="182" height="36" alt="在 GitHub 点星 · exterior-tensor-ai"></a>
+
 一支切向量绕球面走一圈，回到起点时为什么转了 90°？两个电子只交换位置，为什么波函数会变号？从这些可以动手验证的问题出发，十六章课程把微分几何、拓扑、李群、规范场、量子化学和现代 AI 联系起来。
 
 [![几何图谱首页，右侧为可旋转的环面、切平面与曲线，下方是按主题分组的十六章学习路径](docs/overview.png)](https://felixjiashengfu.github.io/exterior-tensor-ai/)

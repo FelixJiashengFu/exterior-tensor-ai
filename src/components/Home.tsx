@@ -5,9 +5,10 @@ import {
   CircleCheck,
   FlaskConical,
   ListChecks,
+  Star,
   Waypoints,
 } from 'lucide-react'
-import { chapters, chapterLink, labs, path, tracks, two } from '../course'
+import { chapters, chapterLink, labs, path, repoUrl, tracks, two } from '../course'
 import { isDone, questions, total } from '../questions'
 import { ChapterArt } from './Figures'
 import { HeroManifoldCanvas } from './HeroManifoldCanvas'
@@ -40,6 +41,10 @@ export function Home({ scores, last }: HomeProps) {
               <a className="btn" href="#labs">
                 <FlaskConical size={17} />
                 探索实验室
+              </a>
+              <a className="btn" href={repoUrl} target="_blank" rel="noreferrer" aria-label="在 GitHub 上给课程点星">
+                <Star size={17} aria-hidden="true" />
+                GitHub Star
               </a>
             </div>
             <div className="counts">
